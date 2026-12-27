@@ -160,29 +160,48 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public, auth
 as $$
-declare member public.finance_profiles%rowtype; payload jsonb; state_updated_at timestamptz; visible_loans jsonb;
+declare
+  member public.finance_profiles%rowtype;
+  payload jsonb;
+  state_updated_at timestamptz;
+  visible_loans jsonb;
 begin
   select * into member from public.finance_profiles where user_id = auth.uid() and active;
   if not found then raise exception 'Acesso não autorizado ou conta desativada.'; end if;
   select s.payload, s.updated_at into payload, state_updated_at from public.finance_state s where s.id = true;
+
   if not coalesce(member.can_view_values, false) and coalesce(member.can_view_card_loans, false) then
     select coalesce(jsonb_agg(jsonb_build_object(
       'type',loan->'type','card',loan->'card','category',loan->'category','borrower',loan->'borrower',
+      'receivable',loan->'receivable','expectedRepaymentDate',loan->'expectedRepaymentDate',
+      'receivablePayments',coalesce(loan->'receivablePayments','[]'::jsonb),
       'reimbursed',loan->'reimbursed','projected',loan->'projected','amount',loan->'amount',
       'date',loan->'date','statementDate',loan->'statementDate','cardDueDate',loan->'cardDueDate',
       'installmentNumber',loan->'installmentNumber','installmentTotal',loan->'installmentTotal',
       'repaidDate',loan->'repaidDate','description',loan->'description','cardName',loan->'cardName'
-    ) order by loan->>'date'), '[]'::jsonb) into visible_loans
+    ) order by coalesce(loan->>'expectedRepaymentDate', loan->>'cardDueDate', loan->>'date')), '[]'::jsonb) into visible_loans
     from jsonb_array_elements(coalesce(payload->'transactions','[]'::jsonb)) as entry(loan)
     where loan->>'type' = 'out'
-      and lower(coalesce(loan->>'card','false')) = 'true'
-      and public.finance_normalize_category(loan->>'category') = 'emprestimo'
       and nullif(trim(member.loan_borrower),'') is not null
-      and lower(trim(coalesce(loan->>'borrower',''))) = lower(trim(member.loan_borrower));
-    payload := jsonb_build_object('transactions', coalesce(visible_loans,'[]'::jsonb), 'settings','{}'::jsonb, 'rules','[]'::jsonb, 'budgets','[]'::jsonb, 'accounts','[]'::jsonb, 'recurrences','[]'::jsonb, 'goals','[]'::jsonb, 'importBatches','[]'::jsonb);
+      and lower(trim(coalesce(loan->>'borrower',''))) = lower(trim(member.loan_borrower))
+      and (
+        lower(coalesce(loan->>'receivable','false')) = 'true'
+        or (
+          loan->'receivable' is null
+          and lower(coalesce(loan->>'card','false')) = 'true'
+          and public.finance_normalize_category(loan->>'category') = 'emprestimo'
+        )
+      );
+
+    payload := jsonb_build_object(
+      'transactions', coalesce(visible_loans,'[]'::jsonb), 'settings','{}'::jsonb,
+      'rules','[]'::jsonb, 'budgets','[]'::jsonb, 'accounts','[]'::jsonb,
+      'recurrences','[]'::jsonb, 'goals','[]'::jsonb, 'importBatches','[]'::jsonb
+    );
   elsif not coalesce(member.can_view_values, false) then
     payload := public.finance_redact_values(payload);
   end if;
+
   return jsonb_build_object(
     'profile', jsonb_build_object('display_name',member.display_name,'role',member.role,'can_view_values',member.can_view_values,'can_view_card_loans',member.can_view_card_loans),
     'payload', coalesce(payload, '{}'::jsonb),
@@ -252,7 +271,7 @@ begin
     raise exception 'Somente o responsável pode convidar usuários.';
   end if;
   if coalesce(p_can_view_card_loans,false) and not coalesce(p_can_view_values,false) and nullif(trim(coalesce(p_loan_borrower,'')),'') is null then
-    raise exception 'Escolha a pessoa vinculada aos empréstimos no cartão.';
+    raise exception 'Escolha a pessoa vinculada a quem deve (tela Quem me deve).';
   end if;
   if clean_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then raise exception 'Informe um e-mail válido.'; end if;
   if exists (select 1 from public.finance_profiles where email = clean_email and active) then raise exception 'Este usuário já tem acesso.'; end if;
@@ -282,7 +301,7 @@ begin
     raise exception 'Somente o responsável pode alterar acessos.';
   end if;
   if coalesce(p_can_view_card_loans,false) and not coalesce(p_can_view_values,false) and nullif(trim(coalesce(p_loan_borrower,'')),'') is null then
-    raise exception 'Escolha a pessoa vinculada aos empréstimos no cartão.';
+    raise exception 'Escolha a pessoa vinculada a quem deve (tela Quem me deve).';
   end if;
   update public.finance_profiles
   set can_view_values = coalesce(p_can_view_values,false), can_view_card_loans = coalesce(p_can_view_card_loans,false), loan_borrower = trim(coalesce(p_loan_borrower,'')), active = coalesce(p_active,false), updated_at = now()

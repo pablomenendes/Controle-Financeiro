@@ -30,7 +30,8 @@ const api = new Function(`
   ${validateBackup}
   return { isReceivable, isLegacyCardLoan, receivablePayments, receivablePaidAmount,
     receivableRemaining, receivableDueDate, receivableInfo, addReceivablePayment,
-    summarizeReceivables, summarizeReceivablesByPerson, receivableAgenda, validateBackup };
+    summarizeReceivables, summarizeReceivablesByPerson, receivableAgenda, validateBackup,
+    cleanReceivableDescription, receivablePersonKey, filterReceivables };
 `)();
 
 const TODAY = '2026-12-27';
@@ -177,4 +178,33 @@ test('backup rejeita pagamentos acima do total e pagamento inválido', () => {
   assert.throws(() => api.validateBackup(bad), /pagamento 1/);
   const badDate = { schemaVersion: 7, data: { transactions: [{ ...pixLoan, expectedRepaymentDate: 'não é data' }] } };
   assert.throws(() => api.validateBackup(badDate), /data combinada/);
+});
+
+test('descrição exibida não duplica a parcela', () => {
+  assert.equal(
+    api.cleanReceivableDescription({ description: 'Loja Exemplo — Parcela 3/3 · Parcela 3/3' }),
+    'Loja Exemplo · Parcela 3/3');
+  assert.equal(
+    api.cleanReceivableDescription({ description: 'Loja Exemplo — Parcela 1/2', installmentNumber: 1, installmentTotal: 2 }),
+    'Loja Exemplo · Parcela 1/2');
+  assert.equal(
+    api.cleanReceivableDescription({ description: 'Tênis', installmentNumber: 2, installmentTotal: 4 }),
+    'Tênis · Parcela 2/4');
+  assert.equal(api.cleanReceivableDescription({ description: 'Pix emprestado' }), 'Pix emprestado');
+  assert.equal(api.cleanReceivableDescription({ description: '' }), 'Lançamento');
+});
+
+test('filtro por pessoa e busca na agenda de recebimentos', () => {
+  const items = [
+    { ...pixLoan, borrower: 'Ana', description: 'Mercado' },
+    { ...pixLoan, borrower: 'Bruno', description: 'Farmácia' },
+    { ...legacyCard, borrower: 'Ana', description: 'Tênis — Parcela 2/4' },
+    { ...pixLoan, borrower: '', description: 'Sem nome' }
+  ];
+  assert.equal(api.filterReceivables(items, { personKey: api.receivablePersonKey('Ana') }).length, 2);
+  assert.equal(api.filterReceivables(items, { personKey: api.receivablePersonKey('') }).length, 1);
+  assert.equal(api.filterReceivables(items, { search: 'farmacia' }).length, 1);
+  assert.equal(api.filterReceivables(items, { search: 'ana tenis' }).length, 1);
+  assert.equal(api.filterReceivables(items, {}).length, 4);
+  assert.equal(api.filterReceivables(items, { personKey: api.receivablePersonKey('Ana'), search: 'mercado' }).length, 1);
 });

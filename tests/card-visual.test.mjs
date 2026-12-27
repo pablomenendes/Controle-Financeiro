@@ -22,7 +22,8 @@ const pure = sliceBetween('// <card-visual-pure>', '// </card-visual-pure>');
 
 const api = new Function(`
   ${pure}
-  return { CARD_COLOR_PRESETS, CARD_BRANDS, normalizeCardColor, isValidCardColor,
+  return { CARD_COLOR_PRESETS, CARD_BRANDS, CARD_BRAND_IMAGES, cardBrandImage,
+    maskedCardNumber, normalizeCardColor, isValidCardColor,
     cardColorLabel, cardGradient, cardContrastRatio, cardForeground,
     defaultCardColor, validateCardLast4, normalizeCardBrand,
     cardPersonalization, statementMatchesCard, filterStatementsByCard };
@@ -134,4 +135,49 @@ test('filtro por cartão: por id, por nome legado e "todos" sem filtro', () => {
   assert.equal(api.filterStatementsByCard(statements, null).length, 4);
   assert.equal(api.statementMatchesCard(statements[2], nubank), false);
   assert.equal(api.statementMatchesCard(null, nubank), false);
+});
+
+test('bandeiras usam imagens reais embutidas, iguais aos arquivos em assets/brands', () => {
+  const files = {
+    Visa: 'visa.svg', Mastercard: 'mastercard.svg', Elo: 'elo.svg',
+    Amex: 'amex.svg', Hipercard: 'hipercard.svg'
+  };
+  for (const [brand, file] of Object.entries(files)) {
+    const image = api.cardBrandImage(brand);
+    assert.ok(image, `sem imagem para ${brand}`);
+    assert.equal(image.brand, brand);
+    assert.match(image.src, /^data:image\/svg\+xml;base64,/);
+    const embedded = Buffer.from(image.src.split(',')[1], 'base64');
+    const original = readFileSync(join(root, 'assets/brands', file));
+    // byte a byte o arquivo real baixado (fontes em assets/brands/SOURCES.md)
+    assert.ok(embedded.equals(original), `${brand}: imagem embutida difere de ${file}`);
+    assert.match(embedded.toString('utf8'), /<svg[\s>]/);
+  }
+  // caixa/acento normalizam; sem bandeira e "Outra" não têm imagem (não quebra)
+  assert.equal(api.cardBrandImage('mastercard').brand, 'Mastercard');
+  assert.equal(api.cardBrandImage(''), null);
+  assert.equal(api.cardBrandImage('Outra'), null);
+  assert.equal(api.cardBrandImage('Minha bandeira'), null);
+  assert.equal(api.cardBrandImage(null), null);
+});
+
+test('número mascarado em uma linha: •••• •••• •••• finais', () => {
+  assert.equal(api.maskedCardNumber('1234'), '•••• •••• •••• 1234');
+  assert.equal(api.maskedCardNumber(''), '•••• •••• •••• ••••');
+  assert.equal(api.maskedCardNumber(null), '•••• •••• •••• ••••');
+  assert.equal(api.maskedCardNumber('12345'), '•••• •••• •••• ••••');
+});
+
+test('titular não repete o nome do cartão; nome próprio aparece', () => {
+  const same = api.cardPersonalization(
+    { name: 'Cartão Roxo', kind: 'card', cardDisplayName: 'Cartão Roxo' });
+  assert.equal(same.accountName, 'Cartão Roxo');
+  assert.equal(same.holderName, '');
+  const empty = api.cardPersonalization({ name: 'Cartão Roxo', kind: 'card' });
+  assert.equal(empty.holderName, '');
+  assert.equal(empty.displayName, 'Cartão Roxo');
+  const own = api.cardPersonalization(
+    { name: 'Cartão Roxo', kind: 'card', cardDisplayName: 'Pablo M.' });
+  assert.equal(own.accountName, 'Cartão Roxo');
+  assert.equal(own.holderName, 'Pablo M.');
 });

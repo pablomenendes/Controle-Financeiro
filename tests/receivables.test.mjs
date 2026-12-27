@@ -1,0 +1,180 @@
+// Testes do Lote 1 ("quem me deve e quando paga").
+// Rode com: node --test "tests/*.test.mjs"
+// As funções puras são extraídas do próprio index.html (bloco <receivables-pure>),
+// então o teste cobre exatamente o código que vai para o site.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+
+function sliceBetween(start, end) {
+  const a = html.indexOf(start);
+  const b = html.indexOf(end, a);
+  assert.ok(a >= 0 && b > a, `trecho não encontrado: ${start}`);
+  return html.slice(a, b);
+}
+
+const categoryKey = html.match(/function categoryKey\(value\)\{[^}]+\}/)[0];
+const pure = sliceBetween('// <receivables-pure>', '// </receivables-pure>');
+const parseDate = sliceBetween('function parseDate', 'function cleanBankDescription');
+const validateBackup = sliceBetween('function validateBackup', 'function transactionRestoreKey');
+
+const api = new Function(`
+  ${categoryKey}
+  ${pure}
+  ${parseDate}
+  ${validateBackup}
+  return { isReceivable, isLegacyCardLoan, receivablePayments, receivablePaidAmount,
+    receivableRemaining, receivableDueDate, receivableInfo, addReceivablePayment,
+    summarizeReceivables, summarizeReceivablesByPerson, receivableAgenda, validateBackup };
+`)();
+
+const TODAY = '2026-12-27';
+const legacyCard = { date: '2026-11-20', description: 'Tênis', category: 'Empréstimo', type: 'out', amount: 300, card: true, cardName: 'Nubank', borrower: 'Maria', cardDueDate: '2027-01-15', reimbursed: false };
+const pixLoan = { date: '2026-12-01', description: 'Pix emprestado', category: 'Empréstimo', type: 'out', amount: 500, receivable: true, borrower: 'João', expectedRepaymentDate: '2026-12-20' };
+
+test('legado de cartão continua sendo recebível, com vencimento da fatura como data', () => {
+  assert.equal(api.isLegacyCardLoan(legacyCard), true);
+  assert.equal(api.isReceivable(legacyCard), true);
+  assert.equal(api.receivableDueDate(legacyCard), '2027-01-15');
+  assert.equal(api.receivableInfo(legacyCard, TODAY).status, 'open');
+});
+
+test('recebível geral (Pix/espécie) e desmarcação explícita', () => {
+  assert.equal(api.isReceivable(pixLoan), true);
+  assert.equal(api.isReceivable({ ...legacyCard, receivable: false }), false);
+  assert.equal(api.isReceivable({ ...pixLoan, type: 'in' }), false);
+  assert.equal(api.isReceivable({ date: '2026-12-01', description: 'Mercado', category: 'Alimentação', type: 'out', amount: 100 }), false);
+});
+
+test('data combinada tem prioridade sobre vencimento da fatura e data do lançamento', () => {
+  assert.equal(api.receivableDueDate({ ...legacyCard, expectedRepaymentDate: '2027-02-01' }), '2027-02-01');
+  assert.equal(api.receivableDueDate({ ...pixLoan, expectedRepaymentDate: '', cardDueDate: '' }), '2026-12-01');
+});
+
+test('pagamento parcial: saldo restante, histórico e status parcial', () => {
+  const updated = api.addReceivablePayment(pixLoan, { amount: 200, date: '2026-12-10', note: 'Pix' });
+  assert.equal(api.receivablePaidAmount(updated), 200);
+  assert.equal(api.receivableRemaining(updated), 300);
+  assert.equal(updated.reimbursed, false);
+  assert.equal(updated.repaidDate, '');
+  assert.equal(api.receivablePayments(updated).length, 1);
+  assert.equal(api.receivableInfo(updated, '2026-12-15').status, 'partial');
+  // não altera o lançamento original
+  assert.equal(pixLoan.receivablePayments, undefined);
+});
+
+test('quitação com pagamentos parciais marca reimbursed e repaidDate', () => {
+  const partial = api.addReceivablePayment(pixLoan, { amount: 200, date: '2026-12-10' });
+  const settled = api.addReceivablePayment(partial, { amount: 300, date: '2026-12-20', note: 'restante' });
+  assert.equal(api.receivableRemaining(settled), 0);
+  assert.equal(settled.reimbursed, true);
+  assert.equal(settled.repaidDate, '2026-12-20');
+  assert.equal(api.receivableInfo(settled, TODAY).status, 'paid');
+  assert.equal(api.receivablePayments(settled).length, 2);
+});
+
+test('validações do pagamento: zero, acima do saldo, data inválida e já quitado', () => {
+  assert.throws(() => api.addReceivablePayment(pixLoan, { amount: 0, date: TODAY }), /maior que zero/);
+  assert.throws(() => api.addReceivablePayment(pixLoan, { amount: -10, date: TODAY }), /maior que zero/);
+  assert.throws(() => api.addReceivablePayment(pixLoan, { amount: 500.01, date: TODAY }), /saldo restante/);
+  assert.throws(() => api.addReceivablePayment(pixLoan, { amount: 10, date: '2026-02-30' }), /data do pagamento/);
+  assert.throws(() => api.addReceivablePayment(pixLoan, { amount: 10, date: '' }), /data do pagamento/);
+  const settled = api.addReceivablePayment(pixLoan, { amount: 500, date: TODAY });
+  assert.throws(() => api.addReceivablePayment(settled, { amount: 1, date: TODAY }), /já está quitado/);
+});
+
+test('legado já reembolsado (sem histórico) conta como pago integral', () => {
+  const paid = { ...legacyCard, reimbursed: true, repaidDate: '2026-12-15' };
+  assert.equal(api.receivablePaidAmount(paid), 300);
+  assert.equal(api.receivableRemaining(paid), 0);
+  assert.equal(api.receivableInfo(paid, TODAY).status, 'paid');
+});
+
+test('status: atrasado, vence hoje e parcial atrasado', () => {
+  assert.equal(api.receivableInfo(pixLoan, TODAY).status, 'overdue'); // combinou 20/12
+  assert.equal(api.receivableInfo({ ...pixLoan, expectedRepaymentDate: TODAY }, TODAY).status, 'due-today');
+  const partialLate = api.addReceivablePayment(pixLoan, { amount: 100, date: '2026-12-10' });
+  const info = api.receivableInfo(partialLate, TODAY);
+  assert.equal(info.status, 'overdue');
+  assert.equal(info.partial, true);
+  assert.equal(info.remaining, 400);
+});
+
+test('resumo geral: aberto, atrasado, próximos 30 dias e já recebido', () => {
+  const items = [
+    pixLoan, // 500 atrasado
+    { ...pixLoan, description: 'Hoje', amount: 100, expectedRepaymentDate: TODAY },
+    { ...pixLoan, description: 'Em 10 dias', amount: 200, expectedRepaymentDate: '2027-01-06', receivablePayments: [{ amount: 50, date: '2026-12-26' }] },
+    { ...pixLoan, description: 'Longe', amount: 900, expectedRepaymentDate: '2027-06-01' },
+    { ...legacyCard, reimbursed: true, repaidDate: '2026-12-15' }, // 300 recebido
+    { date: TODAY, description: 'Mercado', category: 'Alimentação', type: 'out', amount: 80 } // não é recebível
+  ];
+  const summary = api.summarizeReceivables(items, TODAY);
+  assert.equal(summary.openRemaining, 500 + 100 + 150 + 900);
+  assert.equal(summary.overdueRemaining, 500);
+  assert.equal(summary.overdueCount, 1);
+  assert.equal(summary.next30Remaining, 100 + 150); // hoje + próximos 30, sem o atrasado
+  assert.equal(summary.receivedTotal, 50 + 300);
+  assert.equal(summary.paidCount, 1);
+});
+
+test('resumo por pessoa: total, próximo vencimento, atraso e agrupamento por nome', () => {
+  const items = [
+    pixLoan, // João, 500, atrasado
+    { ...pixLoan, borrower: 'joao', description: 'Outra', amount: 100, expectedRepaymentDate: '2027-01-10' },
+    { ...legacyCard, borrower: 'Maria' }, // 300, vence 2027-01-15
+    { ...legacyCard, borrower: 'Maria', description: 'Quitado', amount: 50, reimbursed: true, repaidDate: '2026-12-01' }
+  ];
+  const people = api.summarizeReceivablesByPerson(items, TODAY);
+  assert.equal(people.length, 2);
+  assert.equal(people[0].person, 'João'); // atrasado primeiro
+  assert.equal(people[0].totalRemaining, 600);
+  assert.equal(people[0].openCount, 2);
+  assert.equal(people[0].hasOverdue, true);
+  assert.equal(people[0].nextDueDate, '2026-12-20');
+  assert.equal(people[1].person, 'Maria');
+  assert.equal(people[1].totalRemaining, 300);
+  assert.equal(people[1].receivedTotal, 50);
+  assert.equal(people[1].nextDueDate, '2027-01-15');
+});
+
+test('agenda agrupa por urgência e deixa pagos por último', () => {
+  const items = [
+    { ...pixLoan, description: 'Longe', expectedRepaymentDate: '2027-06-01' },
+    { ...legacyCard, reimbursed: true, repaidDate: '2026-12-15' },
+    pixLoan, // atrasado
+    { ...pixLoan, description: 'Hoje', expectedRepaymentDate: TODAY },
+    { ...pixLoan, description: 'Semana', expectedRepaymentDate: '2027-01-02' },
+    { ...pixLoan, description: 'Mês', expectedRepaymentDate: '2027-01-20' }
+  ];
+  const agenda = api.receivableAgenda(items, TODAY);
+  assert.deepEqual(agenda.map(g => g.key), ['overdue', 'today', 'next7', 'next30', 'later', 'paid']);
+  assert.equal(agenda[0].items[0].description, 'Pix emprestado');
+});
+
+test('backup aceita recebível com pagamento parcial e preserva os campos', () => {
+  const backup = {
+    app: 'ControleFinanceiro', schemaVersion: 7,
+    data: { transactions: [{ ...pixLoan, receivablePayments: [{ amount: 200, date: '2026-12-10', note: 'Pix' }] }] }
+  };
+  const validated = api.validateBackup(backup);
+  const [item] = validated.data.transactions;
+  assert.equal(item.receivable, true);
+  assert.equal(item.expectedRepaymentDate, '2026-12-20');
+  assert.equal(item.receivablePayments.length, 1);
+  assert.equal(api.receivableRemaining(item), 300);
+});
+
+test('backup rejeita pagamentos acima do total e pagamento inválido', () => {
+  const over = { schemaVersion: 7, data: { transactions: [{ ...pixLoan, receivablePayments: [{ amount: 600, date: '2026-12-10' }] }] } };
+  assert.throws(() => api.validateBackup(over), /passam do valor total/);
+  const bad = { schemaVersion: 7, data: { transactions: [{ ...pixLoan, receivablePayments: [{ amount: 0, date: '2026-12-10' }] }] } };
+  assert.throws(() => api.validateBackup(bad), /pagamento 1/);
+  const badDate = { schemaVersion: 7, data: { transactions: [{ ...pixLoan, expectedRepaymentDate: 'não é data' }] } };
+  assert.throws(() => api.validateBackup(badDate), /data combinada/);
+});

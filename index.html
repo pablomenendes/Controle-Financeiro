@@ -443,6 +443,12 @@
     .card-brand-none-icon { display:grid;width:26px;height:26px;place-items:center;border:2px solid #94a3b8;border-radius:999px;color:#64748b;font-size:15px;line-height:1 }
     .account-card-thumb { position:relative;display:flex;width:56px;height:35px;flex:none;align-items:flex-end;justify-content:flex-end;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:7px;padding:3px;box-shadow:0 3px 8px rgba(2,6,23,.25) }
     .account-card-thumb img { display:block;height:13px;width:auto;max-width:44px;object-fit:contain;background:#fff;border-radius:3px;padding:1px 3px }
+    .account-manage-row { transition:border-color .15s,background .15s }
+    .account-manage-row.is-selected { border-color:#6366f1;background:rgba(99,102,241,.12) }
+    body.light .account-manage-row.is-selected { background:rgba(99,102,241,.08) }
+    .account-manage-select { cursor:pointer;border-radius:10px }
+    .account-manage-select:hover .account-manage-name { color:#a5b4fc }
+    body.light .account-manage-select:hover .account-manage-name { color:#4338ca }
     .account-card-thumb img.card-thumb-plain { height:19px;background:transparent;padding:0;border-radius:3px }
     body.values-restricted #cardShowcase { display:none!important }
     @keyframes bank-card-enter { from { opacity:0;transform:translateY(18px) rotateX(8deg) scale(.97) } to { opacity:1;transform:translateY(0) rotateX(0) scale(1) } }
@@ -632,7 +638,7 @@
     </div>
   </dialog>
   <dialog id="budgetDialog" class="w-[min(94vw,520px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="budgetForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Definir orçamento</h2><p class="mt-1 text-sm text-slate-400">Acompanhe o limite mensal de cada categoria.</p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div><div class="mt-5 grid gap-4 sm:grid-cols-2"><label class="text-sm font-medium">Categoria<input name="category" list="categorySuggestions" required placeholder="Ex.: Alimentação" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="text-sm font-medium">Limite mensal (R$)<input name="limit" type="number" min="0.01" step="0.01" required placeholder="0,00" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="text-sm font-medium sm:col-span-2">Mês<input name="month" type="month" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label></div><p class="mt-2 text-xs text-slate-500">Ao atingir 80% do limite, o painel mostra um aviso; acima de 100%, destaca o excesso.</p><p id="budgetFormMessage" class="mt-3 text-sm text-rose-300"></p><div class="mt-5 flex justify-end gap-3"><button type="button" class="dialogClose rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Salvar orçamento</button></div></form></dialog>
-  <dialog id="accountDialog" class="max-h-[92vh] w-[min(94vw,680px)] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><div class="p-6"><div class="flex items-start justify-between"><div><h2 id="accountDialogTitle" class="text-xl font-semibold">Contas e cartões</h2><p class="mt-1 text-sm text-slate-400">Cadastre contas para acompanhar saldos e conciliações. Cartão de crédito pode ter cor, finais e bandeira próprios.</p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div>
+  <dialog id="accountDialog" class="max-h-[92vh] w-[min(94vw,680px)] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><div class="p-6"><div class="flex items-start justify-between"><div><h2 id="accountDialogTitle" class="text-xl font-semibold">Contas e cartões</h2><p class="mt-1 text-sm text-slate-400">Cadastre contas para acompanhar saldos e conciliações. Cartão de crédito pode ter cor, finais e bandeira próprios.</p><p id="accountDialogHint" class="mt-2 hidden rounded-xl border border-indigo-400/30 bg-indigo-400/10 px-3 py-2 text-sm text-indigo-200">Toque num cartão ou conta existente na lista abaixo para personalizar, ou preencha o formulário para adicionar um novo.</p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div>
   <form id="accountForm" class="mt-5 grid gap-3 sm:grid-cols-2">
     <label class="text-sm font-medium">Nome<input name="name" required placeholder="Ex.: Conta principal" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
     <label class="text-sm font-medium">Tipo<select name="kind" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200"><option value="bank">Conta bancária</option><option value="cash">Dinheiro</option><option value="savings">Poupança</option><option value="card">Cartão de crédito</option></select></label>
@@ -656,8 +662,8 @@
         </div>
       </div>
     </fieldset>
-    <div class="sm:col-span-2"><button id="accountSubmitButton" class="min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Adicionar conta</button></div>
-  </form><p id="accountMessage" class="mt-3 text-sm text-rose-300" role="alert"></p><div class="mt-6 border-t border-slate-800 pt-4">
+    <div class="flex flex-wrap gap-2 sm:col-span-2"><button id="accountSubmitButton" class="min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Adicionar conta</button><button id="accountNewButton" type="button" class="hidden min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200">Adicionar novo</button></div>
+  </form><div id="accountMessage" class="mt-3 text-sm text-rose-300" role="alert"></div><div class="mt-6 border-t border-slate-800 pt-4">
       <h3 class="text-sm font-semibold text-slate-200">Seus cartões e contas</h3>
       <div id="accountManageList" class="mt-3 max-h-64 space-y-2 overflow-auto"></div>
     </div></div></dialog>
@@ -1389,6 +1395,14 @@
       if(!account)return list.slice();
       return list.filter(statement=>statementMatchesCard(statement,account));
     }
+    // Conta existente com o mesmo nome (ignorando caixa/acentos), para o
+    // diálogo oferecer personalizar a existente em vez de só bloquear.
+    function duplicateAccountForName(accounts,name,excludeId){
+      const key=normalizeCardNameKey(name);
+      if(!key)return null;
+      return (Array.isArray(accounts)?accounts:[]).find(account=>
+        account&&account.id!==excludeId&&normalizeCardNameKey(account.name)===key)||null;
+    }
     // </card-visual-pure>
     // Abas principais: Mês, Cartão, Quem me deve e Mais.
     const TAB_TITLES={mes:'Mês',cartao:'Cartão','quem-me-deve':'Quem me deve',mais:'Mais'};
@@ -1842,7 +1856,7 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       const selectCard=event.target.closest('[data-select-card]');
       if(selectCard){selectedCardId=selectCard.dataset.selectCard||null;renderStatements();return;}
       const customize=event.target.closest('[data-customize-card]');
-      if(customize){await databaseInitialization;await editAccount(customize.dataset.customizeCard);return;}
+      if(customize){await databaseInitialization;editAccount(customize.dataset.customizeCard);return;}
       if(event.target.closest('[data-add-card]')){await databaseInitialization;openAccountDialog({kind:'card'});return;}
       const toggle=event.target.closest('[data-toggle-statement]');
       if(toggle){
@@ -1977,21 +1991,25 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
     function syncAccountOptions(){const options=[...financialAccounts].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));const make=(initial,accounts=options)=>initial+accounts.map(account=>`<option value="${escapeHtml(account.id)}">${escapeHtml(account.name)}</option>`).join('');const manual=document.getElementById('manualAccountSelect'),imp=document.getElementById('importAccountSelect'),cardSelect=document.getElementById('importCardSelect'),recurrenceSelect=document.querySelector('#recurrenceForm [name="accountId"]');const accountRequired=options.some(account=>account.kind!=='card');if(manual){const value=manual.value;manual.innerHTML=make(accountRequired?'<option value="">Selecione uma conta</option>':'<option value="">Sem conta vinculada</option>');manual.value=value;manual.required=false;}if(imp){const value=imp.value;imp.innerHTML=make(accountRequired?'<option value="">Selecione uma conta</option>':'<option value="">Não associar a conta</option>');imp.value=value;}if(cardSelect){const cards=options.filter(account=>account.kind==='card'),value=cardSelect.value;cardSelect.innerHTML=make('<option value="">Automático</option>',cards);cardSelect.value=value|| (cards.length===1?cards[0].id:'');}if(recurrenceSelect){const value=recurrenceSelect.value;recurrenceSelect.innerHTML=make('<option value="">Sem conta vinculada</option>');recurrenceSelect.value=value;}const names=document.getElementById('accountNames');if(names)names.replaceChildren(...options.map(account=>{const option=document.createElement('option');option.value=account.name;return option;}));}
     function renderAccountManager(){
       const list=document.getElementById('accountManageList');if(!list)return;
+      const hint=document.getElementById('accountDialogHint');
+      if(hint)hint.classList.toggle('hidden',!financialAccounts.length);
+      const editingId=document.getElementById('accountForm')?.dataset.editId||'';
       list.innerHTML=financialAccounts.map(account=>{
         const isCard=account.kind==='card';
         const style=isCard?cardPersonalization(account):null;
         const image=isCard?cardBrandImage(style.brand):null;
+        const selected=account.id===editingId;
         const thumb=isCard
           ?`<span class="account-card-thumb" style="background:${style.gradient}" aria-hidden="true">${image?`<img class="${image.brand==='Amex'||image.brand==='Hipercard'?'card-thumb-plain':''}" src="${image.src}" alt="" />`:''}</span>`
           :'';
-        return `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 p-3">
-          <div class="flex min-w-0 items-center gap-3">${thumb}<div class="min-w-0">
-            <p class="truncate text-sm font-medium text-slate-200">${escapeHtml(account.name)}${isCard&&style.last4?` <span class="text-slate-500">···· ${escapeHtml(style.last4)}</span>`:''}</p>
-            <p class="text-xs text-slate-500">${isCard&&style.brand?`${escapeHtml(style.brand)} · `:''}${brl.format(calculatedAccountBalance(account))}</p>
-          </div></div>
+        return `<div class="account-manage-row flex items-center justify-between gap-3 rounded-xl border ${selected?'is-selected border-indigo-400':'border-slate-800'} p-3">
+          <button type="button" data-select-account="${escapeHtml(account.id)}" aria-pressed="${selected}" aria-label="${isCard?'Personalizar':'Editar'} ${escapeHtml(account.name)}" class="account-manage-select flex min-h-[44px] min-w-0 flex-1 items-center gap-3 text-left">${thumb}<span class="min-w-0">
+            <span class="account-manage-name block truncate text-sm font-medium text-slate-200">${escapeHtml(account.name)}${isCard&&style.last4?` <span class="text-slate-500">···· ${escapeHtml(style.last4)}</span>`:''}${selected?' <span class="ml-1 rounded-full bg-indigo-400/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">Selecionado</span>':''}</span>
+            <span class="block text-xs text-slate-500">${isCard&&style.brand?`${escapeHtml(style.brand)} · `:''}${brl.format(calculatedAccountBalance(account))}</span>
+          </span></button>
           <div class="flex flex-none gap-2">
-            <button type="button" data-edit-account="${escapeHtml(account.id)}" class="min-h-[40px] rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300">${isCard?'Personalizar':'Editar'}</button>
-            <button type="button" data-delete-account="${escapeHtml(account.id)}" class="min-h-[40px] rounded-lg border border-rose-400/30 px-3 py-1.5 text-xs text-rose-300">Excluir</button>
+            <button type="button" data-edit-account="${escapeHtml(account.id)}" class="min-h-[44px] rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300">${isCard?'Personalizar':'Editar'}</button>
+            <button type="button" data-delete-account="${escapeHtml(account.id)}" class="min-h-[44px] rounded-lg border border-rose-400/30 px-3 py-1.5 text-xs text-rose-300">Excluir</button>
           </div>
         </div>`;
       }).join('')||'<p class="text-sm text-slate-500">Nenhuma conta cadastrada.</p>';
@@ -2037,6 +2055,7 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       document.getElementById('accountSubmitButton').textContent=form.dataset.editId
         ?(isCard?'Salvar':'Salvar conta')
         :(isCard?'Adicionar cartão':'Adicionar conta');
+      document.getElementById('accountNewButton')?.classList.toggle('hidden',!form.dataset.editId);
       const brand=normalizeCardBrand(form.elements.cardBrand.value);
       document.querySelectorAll('[data-card-brand]').forEach(button=>{
         button.setAttribute('aria-pressed',String(button.dataset.cardBrand===brand));
@@ -2093,12 +2112,14 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       fillCardPersonalizationFields(null);
       document.getElementById('accountDialogTitle').textContent=
         form.elements.kind.value==='card'?'Adicionar cartão':'Contas e cartões';
-      document.getElementById('accountMessage').textContent='';
+      setAccountMessage('');
       renderCardColorSwatches();
       renderCardBrandOptions();
       syncCardPersonalizationFields();
       renderAccountManager();
-      document.getElementById('accountDialog').showModal();
+      const dialog=document.getElementById('accountDialog');
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
       form.elements.name.focus();
     }
     document.getElementById('accountOpen').addEventListener('click',openAccountDialog);document.getElementById('accountOpenInline').addEventListener('click',openAccountDialog);
@@ -2123,6 +2144,41 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       document.getElementById('accountForm').elements.cardColor.value=event.currentTarget.value;
       syncCardPersonalizationFields();
     });
+    function setAccountMessage(text,duplicateAccount){
+      const message=document.getElementById('accountMessage');
+      if(!message)return;
+      message.innerHTML='';
+      if(!text)return;
+      const span=document.createElement('span');span.textContent=text;message.append(span);
+      if(duplicateAccount){
+        const button=document.createElement('button');
+        button.type='button';
+        button.dataset.personalizeExisting=duplicateAccount.id;
+        button.className='ml-3 min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400';
+        button.textContent=duplicateAccount.kind==='card'
+          ?`Personalizar o cartão existente (${duplicateAccount.name})`
+          :`Usar a conta existente (${duplicateAccount.name})`;
+        message.append(button);
+      }
+    }
+    document.getElementById('accountMessage').addEventListener('click',event=>{
+      const button=event.target.closest('[data-personalize-existing]');
+      if(!button)return;
+      const form=document.getElementById('accountForm');
+      // Preserva o que ele já escolheu no formulário ao selecionar a existente.
+      const draft={
+        kind:form.elements.kind.value,
+        cardColor:form.elements.cardColor.value,
+        cardBrand:form.elements.cardBrand.value,
+        cardLast4:form.elements.cardLast4.value.trim(),
+        cardDisplayName:form.elements.cardDisplayName.value.trim()
+      };
+      editAccount(button.dataset.personalizeExisting,{draft});
+    });
+    document.getElementById('accountNewButton').addEventListener('click',()=>{
+      const form=document.getElementById('accountForm');
+      openAccountDialog({kind:form.elements.kind.value});
+    });
     document.getElementById('accountForm').addEventListener('submit',async e=>{
       e.preventDefault();
       const form=e.currentTarget,name=form.elements.name.value.trim(),kind=form.elements.kind.value,
@@ -2130,8 +2186,11 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
         prior=financialAccounts.find(item=>item.id===form.dataset.editId);
       const message=document.getElementById('accountMessage');
       if(!name)return;
-      const duplicate=financialAccounts.find(item=>categoryKey(item.name)===categoryKey(name)&&item.id!==prior?.id);
-      if(duplicate){message.textContent='Já existe uma conta com esse nome.';return;}
+      const duplicate=duplicateAccountForName(financialAccounts,name,prior?.id);
+      if(duplicate){
+        setAccountMessage(`Já existe ${duplicate.kind==='card'?'um cartão':'uma conta'} com esse nome (${duplicate.name}). Para não duplicar, personalize o existente — suas escolhas de cor, bandeira e finais são mantidas.`,duplicate);
+        return;
+      }
       const account={...(prior||{}),id:prior?.id||`account-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,name,kind,openingBalance};
       if(kind==='card'){
         const last4=validateCardLast4(form.elements.cardLast4.value);
@@ -2153,27 +2212,48 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
         document.getElementById('accountDialog').close();
       }catch(err){message.textContent=err.message||'Não foi possível salvar a conta.';}
     });
-    async function editAccount(id){
+    function editAccount(id,options={}){
       const account=financialAccounts.find(item=>item.id===id);
       if(!account)return;
       const form=document.getElementById('accountForm');
+      const draft=options.draft||null;
       form.reset();
       form.elements.name.value=account.name;
-      form.elements.kind.value=account.kind;
+      // Ao vir do aviso de duplicidade, o tipo que ele escolheu vale
+      // (ex.: conta existente que ele quer tratar como cartão); nada é
+      // salvo até ele tocar em Salvar, e ele pode voltar o tipo antes.
+      form.elements.kind.value=draft?.kind||account.kind;
       form.elements.openingBalance.value=account.openingBalance||0;
       form.dataset.editId=id;
+      editingAccountId=id;
       fillCardPersonalizationFields(account);
+      if(draft){
+        if(normalizeCardColor(draft.cardColor)){
+          form.elements.cardColor.value=normalizeCardColor(draft.cardColor);
+          form.elements.cardColorCustom.value=normalizeCardColor(draft.cardColor);
+        }
+        if(draft.cardBrand)form.elements.cardBrand.value=normalizeCardBrand(draft.cardBrand);
+        if(draft.cardLast4)form.elements.cardLast4.value=draft.cardLast4;
+        if(draft.cardDisplayName)form.elements.cardDisplayName.value=draft.cardDisplayName;
+      }
       document.getElementById('accountDialogTitle').textContent=
-        account.kind==='card'?'Personalizar cartão':'Editar conta';
-      document.getElementById('accountMessage').textContent='';
+        form.elements.kind.value==='card'?'Personalizar cartão':'Editar conta';
+      setAccountMessage(draft
+        ?`Conta existente selecionada (${account.name}). Confira e toque em Salvar — nada foi duplicado.`
+        :'');
       renderCardColorSwatches();
       renderCardBrandOptions();
       syncCardPersonalizationFields();
       renderAccountManager();
-      document.getElementById('accountDialog').showModal();
+      const dialog=document.getElementById('accountDialog');
+      // Com o diálogo já aberto (lista “Seus cartões e contas”), showModal()
+      // de novo lança erro e a seleção não acontecia: só carrega e rola ao topo.
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
+      form.elements.name.focus({preventScroll:true});
     }
     async function deleteAccount(id){const linked=transactions.some(item=>[item.accountId,item.cardAccountId,item.fromAccountId,item.toAccountId,item.paymentAccountId].includes(id));if(linked){document.getElementById('accountMessage').textContent='Esta conta está vinculada a lançamentos. Edite ou reatribua esses lançamentos antes de excluir.';return;}await writeAccountDatabase(financialAccounts.filter(item=>item.id!==id));}
-    for(const listId of ['accountsList','accountManageList'])document.getElementById(listId).addEventListener('click',async e=>{const reconcile=e.target.closest('[data-reconcile]'),edit=e.target.closest('[data-edit-account]'),remove=e.target.closest('[data-delete-account]');if(reconcile){const account=financialAccounts.find(item=>item.id===reconcile.dataset.reconcile);if(!account)return;const form=document.getElementById('reconcileForm');form.elements.id.value=account.id;form.elements.date.value=isoDate(periodAnchor);form.elements.balance.value=calculatedAccountBalance(account);document.getElementById('reconcileAccountName').textContent=account.name;document.getElementById('reconcileMessage').textContent='';document.getElementById('reconcileDialog').showModal();}if(edit)await editAccount(edit.dataset.editAccount);if(remove)await deleteAccount(remove.dataset.deleteAccount);});
+    for(const listId of ['accountsList','accountManageList'])document.getElementById(listId).addEventListener('click',async e=>{const reconcile=e.target.closest('[data-reconcile]'),edit=e.target.closest('[data-edit-account],[data-select-account]'),remove=e.target.closest('[data-delete-account]');if(reconcile){const account=financialAccounts.find(item=>item.id===reconcile.dataset.reconcile);if(!account)return;const form=document.getElementById('reconcileForm');form.elements.id.value=account.id;form.elements.date.value=isoDate(periodAnchor);form.elements.balance.value=calculatedAccountBalance(account);document.getElementById('reconcileAccountName').textContent=account.name;document.getElementById('reconcileMessage').textContent='';document.getElementById('reconcileDialog').showModal();}if(edit)editAccount(edit.dataset.editAccount||edit.dataset.selectAccount);if(remove)await deleteAccount(remove.dataset.deleteAccount);});
     document.getElementById('reconcileForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,id=form.elements.id.value,date=form.elements.date.value,balance=Number(form.elements.balance.value);if(!date||!Number.isFinite(balance))return;const next=financialAccounts.map(account=>account.id===id?{...account,reconciledAt:date,reconciledBalance:balance}:account);try{await writeAccountDatabase(next);document.getElementById('reconcileDialog').close();}catch(err){document.getElementById('reconcileMessage').textContent=err.message||'Não foi possível salvar a conciliação.';}});
     function openRecurrenceDialog(){const form=document.getElementById('recurrenceForm');form.reset();form.elements.nextDate.value=isoDate(new Date());document.getElementById('recurrenceMessage').textContent='';syncAccountOptions();document.getElementById('recurrenceDialog').showModal();}
     document.getElementById('recurrenceOpen')?.addEventListener('click',openRecurrenceDialog);document.getElementById('recurrenceOpenInline')?.addEventListener('click',openRecurrenceDialog);

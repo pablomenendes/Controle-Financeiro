@@ -26,7 +26,8 @@ const api = new Function(`
     maskedCardNumber, normalizeCardColor, isValidCardColor,
     cardColorLabel, cardGradient, cardContrastRatio, cardForeground,
     defaultCardColor, validateCardLast4, normalizeCardBrand,
-    cardPersonalization, statementMatchesCard, filterStatementsByCard };
+    cardPersonalization, statementMatchesCard, filterStatementsByCard,
+    duplicateAccountForName };
 `)();
 
 test('paleta pronta tem roxo, azul, preto/grafite e rótulos', () => {
@@ -180,4 +181,21 @@ test('titular não repete o nome do cartão; nome próprio aparece', () => {
     { name: 'Cartão Roxo', kind: 'card', cardDisplayName: 'Pablo M.' });
   assert.equal(own.accountName, 'Cartão Roxo');
   assert.equal(own.holderName, 'Pablo M.');
+});
+
+test('nome duplicado aponta a conta existente para personalizar (sem duplicar)', () => {
+  const accounts = [
+    { id: 'a1', name: 'Nubank', kind: 'card' },
+    { id: 'a2', name: 'Conta principal', kind: 'bank' },
+  ];
+  // caixa e acentos não criam uma segunda conta
+  assert.equal(api.duplicateAccountForName(accounts, 'nubank')?.id, 'a1');
+  assert.equal(api.duplicateAccountForName(accounts, '  NUBANK ')?.id, 'a1');
+  assert.equal(api.duplicateAccountForName(accounts, 'Conta Principal')?.id, 'a2');
+  // editando a própria conta, ela mesma não é duplicidade
+  assert.equal(api.duplicateAccountForName(accounts, 'Nubank', 'a1'), null);
+  // nome novo ou vazio não aponta ninguém
+  assert.equal(api.duplicateAccountForName(accounts, 'Cartão Novo'), null);
+  assert.equal(api.duplicateAccountForName(accounts, '   '), null);
+  assert.equal(api.duplicateAccountForName(null, 'Nubank'), null);
 });

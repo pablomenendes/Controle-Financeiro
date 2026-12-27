@@ -25,7 +25,7 @@ const api = new Function(`
   return { CARD_COLOR_PRESETS, CARD_BRANDS, CARD_BRAND_IMAGES, cardBrandImage,
     maskedCardNumber, normalizeCardColor, isValidCardColor,
     cardColorLabel, cardGradient, cardContrastRatio, cardForeground,
-    defaultCardColor, validateCardLast4, normalizeCardBrand,
+    defaultCardColor, initialCardColor, validateCardLast4, normalizeCardBrand,
     cardPersonalization, statementMatchesCard, filterStatementsByCard,
     duplicateAccountForName };
 `)();
@@ -198,4 +198,31 @@ test('nome duplicado aponta a conta existente para personalizar (sem duplicar)',
   assert.equal(api.duplicateAccountForName(accounts, 'Cartão Novo'), null);
   assert.equal(api.duplicateAccountForName(accounts, '   '), null);
   assert.equal(api.duplicateAccountForName(null, 'Nubank'), null);
+});
+
+test('cor congelada ao abrir não muda ao digitar o nome (regressão)', () => {
+  // Cartão novo: uma única cor inicial, independente do texto digitado.
+  const frozenNew = api.initialCardColor(null);
+  assert.ok(api.isValidCardColor(frozenNew));
+  assert.equal(api.initialCardColor({}), frozenNew);
+  for (const typed of ['', 'N', 'Nu', 'Nub', 'Nubank', 'Cartão Azul', 'Outro nome']) {
+    const draft = { name: typed || 'Meu cartão', kind: 'card', cardColor: frozenNew };
+    assert.equal(api.cardPersonalization(draft).color, frozenNew, typed);
+  }
+  // Existente sem cor salva: congela na padrão dele ao abrir; renomear
+  // no formulário não troca a cor da prévia.
+  const old = { id: 'a1', name: 'Nubank', kind: 'card' };
+  const frozenOld = api.initialCardColor(old);
+  assert.equal(frozenOld, api.defaultCardColor(old));
+  for (const typed of ['N', 'Nubank', 'Nubank Roxo', '']) {
+    const draft = { ...old, name: typed || 'Meu cartão', cardColor: frozenOld };
+    assert.equal(api.cardPersonalization(draft).color, frozenOld, typed);
+  }
+  // Existente com cor salva: a inicial é a salva, não a padrão do nome.
+  assert.equal(api.initialCardColor({ name: 'Nubank', cardColor: '#2563EB' }), '#2563eb');
+  // Escolha explícita continua valendo sobre a congelada.
+  const chosen = api.cardPersonalization(
+    { name: 'Nubank', kind: 'card', cardColor: '#059669' });
+  assert.equal(chosen.color, '#059669');
+  assert.equal(chosen.isDefaultColor, false);
 });

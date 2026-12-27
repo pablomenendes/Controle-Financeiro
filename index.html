@@ -1329,6 +1329,14 @@
       for(const char of seed)hash=(hash*31+char.codePointAt(0))>>>0;
       return CARD_COLOR_PRESETS[hash%CARD_COLOR_PRESETS.length].color;
     }
+    function initialCardColor(account){
+      // Cor congelada ao abrir o diálogo de personalizar/adicionar: a cor
+      // salva, ou a padrão daquele cartão. Enquanto o diálogo está aberto,
+      // ela só muda por escolha explícita na paleta/seletor livre — digitar
+      // o nome nunca recalcula a cor (era o bug da cor mudando a cada tecla,
+      // porque a padrão deriva do hash do nome digitado).
+      return normalizeCardColor(account?.cardColor)||defaultCardColor(account);
+    }
     function validateCardLast4(value){
       const text=String(value??'').trim();
       if(!text)return {valid:true,value:''};
@@ -2063,12 +2071,12 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       if(!isCard)return;
       const draft=accountFormCardDraft();
       const style=cardPersonalization(draft);
-      // Sem cor escolhida ainda, a prévia usa a cor padrão estável do nome.
-      if(!normalizeCardColor(form.elements.cardColor.value)){
-        form.elements.cardColorCustom.value=style.color;
-      }
+      // A cor do rascunho é a congelada ao abrir (fillCardPersonalizationFields)
+      // ou a escolhida explicitamente; digitar o nome não a recalcula.
+      form.elements.cardColorCustom.value=style.color;
+      const isDefaultColor=form.dataset.cardColorIsDefault==='1';
       document.getElementById('cardColorLabel').textContent=
-        `${style.colorLabel}${style.isDefaultColor?' (padrão)':''} · ${style.color.toUpperCase()}`;
+        `${style.colorLabel}${isDefaultColor?' (padrão)':''} · ${style.color.toUpperCase()}`;
       document.querySelectorAll('[data-card-color]').forEach(button=>{
         button.setAttribute('aria-pressed',String(button.dataset.cardColor===style.color));
       });
@@ -2079,8 +2087,12 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       form.elements.cardDisplayName.value=account?.cardDisplayName||'';
       form.elements.cardLast4.value=account?.cardLast4||'';
       form.elements.cardBrand.value=normalizeCardBrand(account?.cardBrand);
-      form.elements.cardColor.value=normalizeCardColor(account?.cardColor);
-      form.elements.cardColorCustom.value=cardPersonalization(account||{}).color;
+      // Congela a cor inicial (salva ou padrão) no campo oculto: a prévia
+      // fica nessa cor enquanto ele digita, até escolher outra explicitamente.
+      form.elements.cardColor.value=initialCardColor(account);
+      form.elements.cardColorCustom.value=form.elements.cardColor.value;
+      form.dataset.cardColorExplicit='';
+      form.dataset.cardColorIsDefault=normalizeCardColor(account?.cardColor)?'':'1';
     }
     function renderCardBrandOptions(){
       const box=document.getElementById('cardBrandOptions');
@@ -2138,10 +2150,15 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       const form=document.getElementById('accountForm');
       form.elements.cardColor.value=button.dataset.cardColor;
       form.elements.cardColorCustom.value=button.dataset.cardColor;
+      form.dataset.cardColorExplicit='1';
+      form.dataset.cardColorIsDefault='';
       syncCardPersonalizationFields();
     });
     document.querySelector('#accountForm [name="cardColorCustom"]').addEventListener('input',event=>{
-      document.getElementById('accountForm').elements.cardColor.value=event.currentTarget.value;
+      const form=document.getElementById('accountForm');
+      form.elements.cardColor.value=event.currentTarget.value;
+      form.dataset.cardColorExplicit='1';
+      form.dataset.cardColorIsDefault='';
       syncCardPersonalizationFields();
     });
     function setAccountMessage(text,duplicateAccount){
@@ -2168,7 +2185,9 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       // Preserva o que ele já escolheu no formulário ao selecionar a existente.
       const draft={
         kind:form.elements.kind.value,
-        cardColor:form.elements.cardColor.value,
+        // Só preserva a cor se foi escolha explícita; a padrão congelada
+        // não sobrescreve a cor da conta existente ao selecioná-la.
+        cardColor:form.dataset.cardColorExplicit==='1'?form.elements.cardColor.value:'',
         cardBrand:form.elements.cardBrand.value,
         cardLast4:form.elements.cardLast4.value.trim(),
         cardDisplayName:form.elements.cardDisplayName.value.trim()
@@ -2197,7 +2216,7 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
         if(!last4.valid){message.textContent=last4.error;form.elements.cardLast4.focus();return;}
         const color=normalizeCardColor(form.elements.cardColor.value);
         if(form.elements.cardColor.value&&!color){message.textContent='Cor do cartão inválida. Escolha uma cor da paleta ou outra cor.';return;}
-        account.cardColor=color||cardPersonalization({name}).color;
+        account.cardColor=color||initialCardColor(prior||{name});
         account.cardLast4=last4.value;
         account.cardBrand=normalizeCardBrand(form.elements.cardBrand.value);
         account.cardDisplayName=form.elements.cardDisplayName.value.trim().slice(0,40);
@@ -2231,6 +2250,8 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
         if(normalizeCardColor(draft.cardColor)){
           form.elements.cardColor.value=normalizeCardColor(draft.cardColor);
           form.elements.cardColorCustom.value=normalizeCardColor(draft.cardColor);
+          form.dataset.cardColorExplicit='1';
+          form.dataset.cardColorIsDefault='';
         }
         if(draft.cardBrand)form.elements.cardBrand.value=normalizeCardBrand(draft.cardBrand);
         if(draft.cardLast4)form.elements.cardLast4.value=draft.cardLast4;

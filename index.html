@@ -241,7 +241,13 @@
     .loan-summary-cell { padding:10px 14px;min-width:0 }
     .loan-summary-cell + .loan-summary-cell { border-left:1px solid rgba(51,65,85,.55) }
     .loan-people-list,.loan-list { border:1px solid rgba(51,65,85,.7);border-radius:14px;background:rgba(2,6,23,.35);overflow:hidden }
-    .loan-person-row { display:flex;width:100%;align-items:center;gap:12px;padding:9px 12px;min-height:52px;text-align:left;transition:background .15s }
+    .loan-person-row { display:flex;width:100%;align-items:center;gap:8px;padding:6px 8px 6px 12px;min-height:56px;text-align:left;transition:background .15s }
+    .loan-person-main { display:flex;flex:1;min-width:0;align-items:center;gap:12px;min-height:44px;text-align:left }
+    .loan-person-add { display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid rgba(99,102,241,.45);border-radius:12px;color:#a5b4fc;font-size:20px;font-weight:600;transition:background .15s,color .15s }
+    .loan-person-add:hover { background:rgba(99,102,241,.16);color:#c7d2fe }
+    .loan-add-btn { min-height:44px }
+    body.light .loan-person-add { color:#4338ca;border-color:#c7d2fe }
+    body.light .loan-person-add:hover { background:#eef2ff;color:#3730a3 }
     .loan-person-row + .loan-person-row { border-top:1px solid rgba(51,65,85,.45) }
     .loan-person-row:hover { background:rgba(99,102,241,.08) }
     .loan-person-row.is-selected { background:rgba(99,102,241,.16);box-shadow:inset 3px 0 0 #818cf8 }
@@ -675,7 +681,7 @@
       <details data-tab-panel="mais" class="tab-panel mobile-collapse mt-6" hidden><summary>Orçamentos do mês</summary><section id="budgetSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-5 sm:p-6" aria-label="Orçamentos por categoria"><div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Orçamentos do mês</h2><p id="budgetMonthLabel" class="mt-1 text-sm text-slate-500"></p></div><button id="budgetOpenInline" class="rounded-xl border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-indigo-400 hover:text-indigo-300">+ Definir limite</button></div><div id="budgetAlerts" class="mb-4 hidden rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200"></div><div id="budgetList" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div></section></details>
       <details data-tab-panel="mais" class="tab-panel mobile-collapse mt-6" hidden><summary>Metas financeiras</summary><section id="goalsSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-5 sm:p-6" aria-label="Metas financeiras"><div class="mb-5 flex items-center justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Metas financeiras</h2><p class="mt-1 text-sm text-slate-500">Acompanhe o progresso das suas reservas</p></div><button id="goalOpenInline" class="rounded-xl border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:border-indigo-400 hover:text-indigo-300">+ Criar meta</button></div><div id="goalsList" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div></section></details>
       <details data-tab-panel="mais" class="tab-panel mobile-collapse mt-6" hidden><summary>Recorrências e projeções</summary><section id="recurrenceSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-5 sm:p-6" aria-label="Recorrências e projeções"><div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Recorrências e projeções</h2><p class="mt-1 text-sm text-slate-500">Lançamentos previstos para os próximos meses</p></div><button id="recurrenceOpenInline" class="rounded-xl border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:border-indigo-400 hover:text-indigo-300">+ Nova recorrência</button></div><div id="recurrenceList" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div></section></details>
-      <details data-tab-panel="quem-me-deve" class="tab-panel mobile-collapse card-loans-mobile mt-6" hidden><summary>Quem me deve</summary><section id="cardLoansSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-4 sm:p-5" aria-label="Quem me deve"><div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Quem me deve</h2><p class="mt-1 text-sm text-slate-500">Quem deve, quanto falta e quando combinou pagar — cartão, Pix ou espécie</p></div><div class="flex flex-wrap items-center gap-2 sm:gap-3"><input id="loanSearch" type="search" placeholder="Buscar pessoa ou descrição" aria-label="Buscar pessoa ou descrição" class="w-44 max-w-full rounded-lg border border-slate-800 bg-slate-950/35 px-3 py-2 text-xs text-slate-200" /><label class="flex items-center gap-2 text-xs text-slate-400"><input id="showStatementDate" type="checkbox" class="h-4 w-4 accent-indigo-500" />Mostrar data do relatório</label><div class="glass-tabs flex rounded-xl border border-slate-800 bg-slate-950/50 p-1" aria-label="Filtro de vencimentos"><button type="button" data-loan-view="month" class="loan-view-btn tab-active rounded-lg px-3 py-2 text-xs font-medium">Este mês e atrasados</button><button type="button" data-loan-view="all" class="loan-view-btn rounded-lg px-3 py-2 text-xs font-medium text-slate-400">Todos</button></div></div></div><div id="loanSummary" class="mb-3"></div><div id="loanPeopleSummary" class="mb-4"></div><h3 class="mb-2 text-sm font-semibold text-slate-200">Agenda de recebimentos</h3><div id="cardLoansList" class="space-y-4"></div></section></details>
+      <details data-tab-panel="quem-me-deve" class="tab-panel mobile-collapse card-loans-mobile mt-6" hidden><summary>Quem me deve</summary><section id="cardLoansSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-4 sm:p-5" aria-label="Quem me deve"><div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Quem me deve</h2><p class="mt-1 text-sm text-slate-500">Quem deve, quanto falta e quando combinou pagar — cartão, Pix ou espécie</p></div><div class="flex flex-wrap items-center gap-2 sm:gap-3"><button id="loanAddOpen" type="button" class="loan-add-btn rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400">+ Adicionar quem me deve</button><input id="loanSearch" type="search" placeholder="Buscar pessoa ou descrição" aria-label="Buscar pessoa ou descrição" class="w-44 max-w-full rounded-lg border border-slate-800 bg-slate-950/35 px-3 py-2 text-xs text-slate-200" /><label class="flex items-center gap-2 text-xs text-slate-400"><input id="showStatementDate" type="checkbox" class="h-4 w-4 accent-indigo-500" />Mostrar data do relatório</label><div class="glass-tabs flex rounded-xl border border-slate-800 bg-slate-950/50 p-1" aria-label="Filtro de vencimentos"><button type="button" data-loan-view="month" class="loan-view-btn tab-active rounded-lg px-3 py-2 text-xs font-medium">Este mês e atrasados</button><button type="button" data-loan-view="all" class="loan-view-btn rounded-lg px-3 py-2 text-xs font-medium text-slate-400">Todos</button></div></div></div><div id="loanSummary" class="mb-3"></div><div id="loanPeopleSummary" class="mb-4"></div><h3 class="mb-2 text-sm font-semibold text-slate-200">Agenda de recebimentos</h3><p id="loanAddNotice" role="status" class="mb-3 hidden rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200"></p><div id="cardLoansList" class="space-y-4"></div></section></details>
       <details data-tab-panel="mais" class="tab-panel mobile-collapse mt-6" hidden><summary>Resumo analítico</summary><section id="analyticsSection" class="card soft-shadow mt-3 scroll-mt-8 rounded-2xl p-5 sm:p-6" aria-label="Resumo analítico"><div class="mb-5"><h2 class="font-semibold text-slate-100">Resumo analítico</h2><p class="mt-1 text-sm text-slate-500">Destaques dos lançamentos do período selecionado</p></div><div id="analyticsSummary" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div></section></details>
       <details data-tab-panel="mais" class="tab-panel mobile-collapse mt-6" hidden><summary>Insights do período</summary><section id="insightsSection" class="card soft-shadow mt-3 rounded-2xl p-5 sm:p-6" aria-label="Insights do período"><div class="flex items-start gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-400/10 text-amber-300"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3a7 7 0 0 0-4 12.7c.8.5 1 1.1 1 1.8h6c0-.7.2-1.3 1-1.8A7 7 0 0 0 12 3ZM9 21h6m-5-3v3m4-3v3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2 class="font-semibold text-slate-100">Insights do período</h2><p class="mt-1 text-sm text-slate-500">Um olhar sobre seus hábitos</p></div></div><div id="insights" class="mt-6 space-y-4"></div><div class="mt-6 rounded-xl border border-indigo-400/15 bg-indigo-400/[.06] p-4"><p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Dica de organização</p><p class="mt-2 text-sm leading-relaxed text-slate-300">Defina um limite mensal por categoria e revise suas despesas semanalmente para manter seus objetivos no caminho.</p></div></section></details>
 
@@ -753,6 +759,23 @@
   <dialog id="reconcileDialog" class="w-[min(94vw,480px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="reconcileForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Conciliar conta</h2><p id="reconcileAccountName" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400">✕</button></div><input name="id" type="hidden"/><div class="mt-5 space-y-4"><label class="block text-sm font-medium">Data do saldo conferido<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="block text-sm font-medium">Saldo do extrato (R$)<input name="balance" type="number" step="0.01" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label></div><p id="reconcileMessage" class="mt-3 text-sm text-rose-300"></p><div class="mt-5 flex justify-end gap-3"><button type="button" class="dialogClose rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Salvar conciliação</button></div></form></dialog>
   <dialog id="goalContributionDialog" class="w-[min(94vw,460px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="goalContributionForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Adicionar aporte</h2><p id="contributionGoalName" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400">✕</button></div><input name="id" type="hidden"/><label class="mt-5 block text-sm font-medium">Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Data<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><div class="mt-5 flex justify-end gap-3"><button type="button" class="dialogClose rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Salvar aporte</button></div></form></dialog>
   <dialog id="receivablePaymentDialog" class="w-[min(94vw,460px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="receivablePaymentForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Registrar pagamento</h2><p id="receivablePaymentSubtitle" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div><input name="index" type="hidden"/><p id="receivablePaymentRemaining" class="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[.05] p-3 text-sm text-amber-200"></p><label class="mt-4 block text-sm font-medium">Valor recebido (R$)<input name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Data do pagamento<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Observação (opcional)<input name="note" type="text" maxlength="120" placeholder="Ex.: Pix, primeira parte" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><p id="receivablePaymentMessage" role="alert" class="mt-3 min-h-5 text-sm text-rose-300"></p><div class="mt-4 flex justify-end gap-3"><button type="button" class="dialogClose min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Registrar pagamento</button></div></form></dialog>
+  <dialog id="receivableAddDialog" class="max-h-[92dvh] w-[min(94vw,520px)] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70">
+    <form id="receivableAddForm" class="p-6" novalidate>
+      <div class="flex items-start justify-between gap-3"><div><h2 class="text-xl font-semibold">Adicionar quem me deve</h2><p class="mt-1 text-sm text-slate-400">Lance um valor que alguém ficou de te pagar — Pix, espécie, conta ou cartão.</p></div><button type="button" class="dialogClose min-h-[44px] min-w-[44px] rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <label class="text-sm font-medium text-slate-200 sm:col-span-2">Quem me deve<input name="borrower" list="borrowerSuggestions" placeholder="Nome da pessoa" autocomplete="off" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label class="text-sm font-medium text-slate-200 sm:col-span-2">Descrição do que foi<input name="description" placeholder="Ex.: Pix emprestado, compra no cartão" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label class="text-sm font-medium text-slate-200">Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label class="text-sm font-medium text-slate-200">De onde saiu<select name="source" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200"></select></label>
+        <label id="receivableAddCardNameWrap" class="hidden text-sm font-medium text-slate-200 sm:col-span-2">Nome do cartão<input name="cardName" list="accountNames" placeholder="Ex.: Nubank" autocomplete="off" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label class="text-sm font-medium text-slate-200">Data em que emprestou/comprou<input name="date" type="date" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label class="text-sm font-medium text-slate-200">Data combinada para pagar<input name="expectedRepaymentDate" type="date" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label>
+        <label id="receivableAddCardDueWrap" class="hidden text-sm font-medium text-slate-200 sm:col-span-2">Vencimento da fatura do cartão<input name="cardDueDate" type="date" class="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /><span class="mt-1 block text-xs font-normal leading-relaxed text-slate-500">É quando a fatura vence para você — diferente da data combinada com a pessoa. O valor entra na fatura desse cartão, sem contar duas vezes.</span></label>
+      </div>
+      <p id="receivableAddMessage" role="alert" class="mt-3 min-h-5 text-sm text-rose-300"></p>
+      <div class="mt-4 flex flex-wrap justify-end gap-3"><button type="button" class="dialogClose min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button id="receivableAddSubmit" class="min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400">Adicionar</button></div>
+    </form>
+  </dialog>
   <dialog id="statementPaymentDialog" class="w-[min(94vw,480px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 shadow-2xl backdrop:bg-slate-950/70">
     <form id="statementPaymentForm" class="p-6">
       <div class="flex items-start justify-between gap-3"><div><h2 class="text-xl font-semibold">Baixar fatura como paga</h2><p id="statementPaymentSubtitle" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div>
@@ -882,7 +905,7 @@
     const brl = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
     const dateFmt = new Intl.DateTimeFormat('pt-BR', { day:'2-digit', month:'short' });
     const palette = ['#818cf8','#34d399','#fbbf24','#fb7185','#38bdf8','#c084fc','#2dd4bf'];
-    let selectedPeriod = 'month', currentPage = 1, searchTerm = '', transactionFilter='all', sourceFilter='all', loanViewMode='month', showStatementDate=false, loanPersonFilter='', loanSearchTerm='', cashChart, donutChart, periodAnchor = new Date(2026,10,16), customStart='', customEnd='', activeTab='mes';
+    let selectedPeriod = 'month', currentPage = 1, searchTerm = '', transactionFilter='all', sourceFilter='all', loanViewMode='month', showStatementDate=false, loanPersonFilter='', loanSearchTerm='', loanAddNotice='', cashChart, donutChart, periodAnchor = new Date(2026,10,16), customStart='', customEnd='', activeTab='mes';
     const pageSize = 20;
     const periodConfig = { month: { count:1, label:'Mês atual' }, quarter:{ count:3, label:'Últimos 3 meses' }, year:{ count:12, label:'Este ano' } };
     const monthKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -1152,6 +1175,45 @@
         if(group.key==='paid')group.items.reverse();
       }
       return groups.filter(group=>group.items.length);
+    }
+
+    function isValidIsoDate(value){
+      const text=String(value||'');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return false;
+      const [year,month,day]=text.split('-').map(Number);
+      const parsed=new Date(Date.UTC(year,month-1,day));
+      return parsed.toISOString().slice(0,10)===text;
+    }
+    // Monta o lançamento do caminho direto da aba "Quem me deve": é a mesma
+    // saída marcada como recebível que o formulário genérico cria (categoria
+    // Empréstimo), então entra no mês/fatura uma única vez, sem duplicar.
+    function buildReceivableTransaction(input={}){
+      const fail=(field,message)=>{const error=Error(message);error.field=field;throw error;};
+      const borrower=String(input.borrower||'').trim();
+      if(!borrower)fail('borrower','Informe quem me deve este valor.');
+      const amount=roundMoney(input.amount);
+      if(!(amount>0))fail('amount','Informe um valor maior que zero.');
+      const date=String(input.date||'');
+      if(!isValidIsoDate(date))fail('date','Informe a data em que você emprestou ou comprou.');
+      const expectedRepaymentDate=String(input.expectedRepaymentDate||'');
+      if(!isValidIsoDate(expectedRepaymentDate))fail('expectedRepaymentDate','Informe a data combinada para pagar.');
+      const sourceKind=['account','card'].includes(input.sourceKind)?input.sourceKind:'cash';
+      const card=sourceKind==='card';
+      const cardName=card?String(input.cardName||'').trim():'';
+      if(card&&!cardName)fail('cardName','Informe o nome do cartão.');
+      const cardDueDate=card?String(input.cardDueDate||''):'';
+      if(card&&!isValidIsoDate(cardDueDate))fail('cardDueDate','Informe o vencimento da fatura do cartão.');
+      const description=String(input.description||'').trim()||`Empréstimo para ${borrower}`;
+      return {
+        date,description,category:'Empréstimo',type:'out',amount,
+        tags:[],splits:[],
+        accountId:!card&&input.accountId?String(input.accountId):null,
+        accountName:!card?String(input.accountName||'').trim():'',
+        card,cardName,
+        ...(card?{cardDueDate,cardAccountId:input.cardAccountId?String(input.cardAccountId):null}:{}),
+        receivable:true,borrower,expectedRepaymentDate,
+        reimbursed:false,repaidDate:'',receivablePayments:[]
+      };
     }
     // </receivables-pure>
     // <statements-pure>
@@ -1910,6 +1972,7 @@
       document.querySelectorAll('[data-loan-view]').forEach(button=>{const active=button.dataset.loanView===loanViewMode;button.classList.toggle('tab-active',active);button.classList.toggle('text-slate-400',!active);button.setAttribute('aria-pressed',String(active));});
       requestAnimationFrame(()=>updateGlassTabSlider(document.querySelector('[aria-label="Filtro de vencimentos"]')));
       const canEdit=!cloudProfile||cloudProfile.can_view_values===true;
+      const loanAddOpen=document.getElementById('loanAddOpen');if(loanAddOpen)loanAddOpen.classList.toggle('hidden',!canEdit);
       const summary=summarizeReceivables(allReceivables,today);
       const cards=[
         ['Em aberto',summary.openRemaining,'text-amber-300',summary.openCount?`${summary.openCount} lançamento(s) a receber`:'Nada a receber',true],
@@ -1926,9 +1989,9 @@
         const color=person.hasOverdue?'#e11d48':avatarColors[[...key].reduce((total,ch)=>total+ch.charCodeAt(0),0)%avatarColors.length];
         const badge=person.hasOverdue?'<span class="shrink-0 rounded-full bg-rose-400/10 px-2 py-0.5 text-[10px] font-semibold text-rose-300">Atrasado</span>':person.totalRemaining>0?'<span class="shrink-0 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">Em aberto</span>':'<span class="shrink-0 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Quitado</span>';
         const meta=person.openCount?`${person.openCount} em aberto${person.nextDueDate?` · próximo venc. ${displayLoanDate(person.nextDueDate)}`:''}`:'Nada em aberto';
-        return `<button type="button" data-loan-person="${escapeHtml(key)}" aria-pressed="${selected}" title="${selected?'Mostrar todas as pessoas':'Ver só os lançamentos desta pessoa'}" class="loan-person-row${selected?' is-selected':''}"><span class="loan-avatar" style="background:${color}" aria-hidden="true">${escapeHtml(initials)}</span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium text-slate-200">${escapeHtml(person.person)}</span><span class="block truncate text-xs text-slate-500">${meta}${person.receivedTotal>0?` · já pagou ${brl.format(person.receivedTotal)}`:''}</span></span><span class="flex shrink-0 flex-col items-end gap-1"><strong class="text-base leading-tight ${person.hasOverdue?'text-rose-300':'text-amber-200'}">${brl.format(person.totalRemaining)}</strong>${badge}</span></button>`;
+        return `<div class="loan-person-row${selected?' is-selected':''}"><button type="button" data-loan-person="${escapeHtml(key)}" aria-pressed="${selected}" title="${selected?'Mostrar todas as pessoas':'Ver só os lançamentos desta pessoa'}" class="loan-person-main"><span class="loan-avatar" style="background:${color}" aria-hidden="true">${escapeHtml(initials)}</span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium text-slate-200">${escapeHtml(person.person)}</span><span class="block truncate text-xs text-slate-500">${meta}${person.receivedTotal>0?` · já pagou ${brl.format(person.receivedTotal)}`:''}</span></span><span class="flex shrink-0 flex-col items-end gap-1"><strong class="text-base leading-tight ${person.hasOverdue?'text-rose-300':'text-amber-200'}">${brl.format(person.totalRemaining)}</strong>${badge}</span></button>${canEdit?`<button type="button" data-loan-add-person="${escapeHtml(person.person)}" class="loan-person-add" aria-label="Adicionar outro valor de ${escapeHtml(person.person)}" title="Adicionar outro valor de ${escapeHtml(person.person)}">+</button>`:''}</div>`;
       };
-      document.getElementById('loanPeopleSummary').innerHTML=people.length?`<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold text-slate-200">Resumo por pessoa <span class="font-normal text-slate-500">· toque numa pessoa para filtrar a agenda</span></h3>${loanPersonFilter?'<button type="button" data-loan-person-clear class="receivable-action rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Mostrar todas</button>':''}</div><div class="loan-people-list">${people.map(personRow).join('')}</div>`:'';
+      document.getElementById('loanPeopleSummary').innerHTML=people.length?`<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold text-slate-200">Resumo por pessoa <span class="font-normal text-slate-500">· toque numa pessoa para filtrar a agenda; no + você lança outro valor dela</span></h3>${loanPersonFilter?'<button type="button" data-loan-person-clear class="receivable-action rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Mostrar todas</button>':''}</div><div class="loan-people-list">${people.map(personRow).join('')}</div>`:'';
       const periodVisible=loanViewMode==='month'
         ? allReceivables.filter(item=>{const info=receivableInfo(item,today);return info.overdue||monthKey(getDate({date:info.dueDate||item.date}))===currentKey;})
         : allReceivables;
@@ -1951,6 +2014,7 @@
         const history=payments.length?`<details class="mt-1 text-xs"><summary class="cursor-pointer text-slate-500">Pagamentos (${payments.length})</summary><ul class="mt-1 space-y-0.5 text-slate-400">${payments.slice().reverse().map(payment=>`<li class="flex flex-wrap justify-between gap-2"><span>${displayLoanDate(payment.date)}${payment.note?` · ${escapeHtml(payment.note)}`:''}</span><strong class="text-emerald-300">${brl.format(payment.amount)}</strong></li>`).join('')}</ul></details>`:info.status==='paid'&&item.repaidDate?`<p class="mt-1 text-xs text-slate-500">Pago em ${displayLoanDate(item.repaidDate)}</p>`:'';
         return `<article class="loan-row${info.overdue?' is-overdue':''}${info.status==='paid'?' is-paid':''}"><div class="min-w-0"><div class="flex items-center gap-2"><p class="min-w-0 truncate text-sm font-medium text-slate-200" title="${escapeHtml(cleanReceivableDescription(item))}">${escapeHtml(cleanReceivableDescription(item))}</p>${statusBadge(info)}</div><p class="mt-0.5 truncate text-xs text-slate-500" title="${escapeHtml(item.borrower||'Pessoa não informada')} · ${dueLabel}">${escapeHtml(item.borrower||'Pessoa não informada')} · ${origin}${item.projected?' · Previsão':''} · ${dueLabel}${reportDate}</p>${partialLine}${history}</div><div class="loan-row-side"><span class="text-right"><span class="block text-[10px] uppercase tracking-wide text-slate-500">${info.remaining>0?'Falta receber':'Recebido'}</span><strong class="text-base leading-tight ${info.remaining>0?(info.overdue?'text-rose-300':'text-amber-200'):'text-emerald-300'}">${brl.format(info.remaining>0?info.remaining:info.paidAmount)}</strong></span>${canEdit?`<span class="flex flex-wrap gap-2">${info.remaining>0?`<button type="button" data-pay-loan="${index}" class="receivable-action rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400">Registrar pagamento</button>`:''}<button type="button" data-edit-loan="${index}" class="receivable-action rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Editar</button></span>`:''}</div></article>`;
       };
+      const notice=document.getElementById('loanAddNotice');if(notice){notice.textContent=loanAddNotice;notice.classList.toggle('hidden',!loanAddNotice);}
       const agenda=receivableAgenda(visible,today);
       const filtering=!!(loanPersonFilter||loanSearchTerm.trim());
       document.getElementById('cardLoansList').innerHTML=agenda.length?agenda.map(group=>{
@@ -1958,7 +2022,7 @@
           ? group.items.reduce((total,item)=>total+receivablePaidAmount(item),0)
           : group.items.reduce((total,item)=>total+receivableRemaining(item),0);
         return `<section aria-label="${group.label}"><div class="mb-1.5 flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-semibold uppercase tracking-wide ${group.key==='overdue'?'text-rose-300':'text-slate-500'}">${group.label} · ${group.items.length}</h4><p class="text-sm font-semibold ${group.key==='paid'?'text-emerald-300':group.key==='overdue'?'text-rose-300':'text-amber-200'}">${brl.format(groupTotal)}</p></div><div class="loan-list">${group.items.map(row).join('')}</div></section>`;
-      }).join(''):`<div class="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-500"><p>${filtering?'Nada encontrado com esse filtro.':loanViewMode==='month'?'Nada vencendo neste mês e nenhum atraso. Escolha “Todos” para ver o histórico completo.':'Nenhum valor a receber cadastrado. Marque “Alguém me deve este valor” ao lançar uma saída.'}</p>${filtering?'<button type="button" data-loan-clear-filters class="receivable-action mt-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Limpar filtros</button>':''}</div>`;
+      }).join(''):`<div class="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-500"><p>${filtering?'Nada encontrado com esse filtro.':loanViewMode==='month'?'Nada vencendo neste mês e nenhum atraso. Escolha “Todos” para ver o histórico completo.':'Nenhum valor a receber cadastrado ainda.'}</p><div class="mt-3 flex flex-wrap gap-2">${canEdit?`<button type="button" data-loan-add class="loan-add-btn rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400">+ ${allReceivables.length?'Adicionar quem me deve':'Lançar o primeiro quem me deve'}</button>`:''}${filtering?'<button type="button" data-loan-clear-filters class="loan-add-btn rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Limpar filtros</button>':''}</div></div>`;
     }
     function renderAnalytics(){const items=periodTransactions().filter(item=>!item.projected),expenses=items.filter(item=>item.type==='out'),total=summarizePeriod(items,{}).spent,largest=expenses.slice().sort((a,b)=>b.amount-a.amount)[0],days=Math.max(1,new Set(items.map(item=>item.date)).size),cats=new Set(items.flatMap(item=>transactionParts(item).map(part=>String(part.category||'').trim()).filter(Boolean))),cards=[['Gasto médio por dia',brl.format(total/days)],['Maior despesa',largest?brl.format(largest.amount):'—'],['Categorias usadas',String(cats.size)],['Lançamentos no período',String(items.length)]];document.getElementById('analyticsSummary').innerHTML=cards.map(([label,value])=>`<div class="rounded-xl border border-slate-800 bg-slate-950/35 p-4"><p class="text-xs text-slate-500">${label}</p><p class="mt-2 text-lg font-semibold text-slate-100">${value}</p></div>`).join('');}
     const helpText={cashout:'Saiu da conta: gastos pagos direto da conta mais a fatura paga no período, como baixa única. É o dinheiro que realmente saiu do banco.',income:'Recebi: entradas na conta no período selecionado, sem contar estornos do cartão.',expense:'Gastei: tudo que você comprou no período, na conta e no cartão, já descontando estornos. O pagamento da fatura não entra aqui, porque as compras já foram contadas quando você gastou.',balance:'Sobrou/Faltou: Recebi menos Saiu da conta no período. É o caixa do período; compras no cartão só entram aqui quando a fatura é paga, por isso pode sobrar caixa mesmo gastando bastante no cartão.',statement:'Fatura a pagar: quanto falta da próxima fatura do cartão. Abra a aba Cartão para ver os itens, quem está devendo e baixar a fatura quando pagar.',period:'Os filtros atualizam indicadores, gráficos, categorias, transações e insights. Em Personalizado, selecione as datas inicial e final; a comparação usa o intervalo anterior de mesma duração.',cashflow:'Compara o total mensal de entradas e despesas. Transferências e pagamentos de fatura não alteram este fluxo consolidado. Passe o cursor sobre as barras para ver valores.',categories:'Mostra como as despesas do período se dividem por categoria. Passe o cursor sobre o gráfico para consultar valores.',transactions:'Lista as movimentações do período. Use Todas, Entradas, Saídas ou Internas para separar lançamentos; busca e paginação funcionam junto com o filtro.',insights:'Observações calculadas a partir das transações visíveis, como a categoria com maior gasto e a taxa de poupança.',import:'Reconhece extratos de conta e CSV do cartão Nubank (date, title, amount). Nas faturas de cartão, informe o mês de vencimento (dia 15); a data original do relatório é preservada e pode ser exibida na tela de empréstimos. Compras podem ser marcadas como empréstimos, parcelas futuras são projetadas, pagamentos de fatura são identificados e duplicatas são ignoradas.',manual:'Adicione entradas, despesas, transferências entre contas ou pagamentos de fatura. Transferências e pagamentos não são somados como novas receitas/despesas.',fieldDate:'Selecione o dia em que a movimentação ocorreu.',fieldType:'Entrada e saída alteram as receitas e despesas. Transferência entre contas e pagamento de fatura ficam registrados sem duplicar valores no saldo consolidado.',fieldDescription:'Digite um nome que ajude você a reconhecer a transação depois. Exemplo: Supermercado do mês.',fieldCategory:'Use uma categoria consistente, como Moradia, Alimentação, Transporte ou Saúde. Assim os gráficos agrupam despesas corretamente.',fieldAmount:'Digite o valor positivo em reais. O tipo escolhido define como a movimentação afeta o painel.'};
@@ -1975,18 +2039,103 @@
     document.getElementById('manualOpen').addEventListener('click',async()=>{document.getElementById('transactionActions').open=false;await databaseInitialization;populateBorrowerSuggestions();editingIndex=null;const form=document.getElementById('manualForm');form.reset();document.getElementById('receivablePaymentsNote').classList.add('hidden');form.elements.date.disabled=false;form.elements.type.disabled=false;form.elements.amount.disabled=false;document.querySelector('#manualForm [name="date"]').value=new Date().toISOString().slice(0,10);form.elements.cardDueDate.value=dueDateForMonth(dueMonthAfter(form.elements.date.value));if(activeTab==='cartao')form.elements.source.value='card';syncManualTypeFields();document.querySelector('#manualDialog h2').firstChild.textContent='Nova transação';document.getElementById('manualSubmit').textContent='Adicionar transação';document.getElementById('manualDialog').showModal();});
     async function openTransactionEditor(index){await databaseInitialization;const item=transactions[index];if(!item)return;editingIndex=index;const form=document.getElementById('manualForm');form.elements.date.value=item.date;form.elements.type.value=item.type;form.elements.description.value=item.description;form.elements.category.value=item.category;form.elements.amount.value=item.amount;form.elements.tags.value=(item.tags||[]).join(', ');form.elements.splits.value=(item.splits||[]).map(part=>`${part.description} | ${part.category} | ${Number(part.amount).toFixed(2).replace('.',',')}`).join('\n');form.elements.accountId.value=item.accountId||'';form.elements.source.value=item.card?'card':'account';form.elements.sourceCardName.value=item.cardName||'';populateBorrowerSuggestions();form.elements.receivableToggle.checked=isReceivable(item);form.elements.borrower.value=item.borrower||'';form.elements.expectedRepaymentDate.value=item.expectedRepaymentDate||'';form.elements.reimbursed.checked=isReceivable(item)&&receivableRemaining(item)<=0;form.elements.repaidDate.value=item.repaidDate||'';form.elements.cardDueDate.value=item.cardDueDate||dueDateForMonth(dueMonthAfter(item.date));const paymentsNote=document.getElementById('receivablePaymentsNote'),existingPayments=receivablePayments(item);paymentsNote.textContent=existingPayments.length?`Já tem ${existingPayments.length} pagamento(s) registrado(s), somando ${brl.format(receivablePaidAmount(item))}. Novos pagamentos são registrados no botão “Registrar pagamento”, na tela Quem me deve.` :'';paymentsNote.classList.toggle('hidden',!existingPayments.length);if(item.type==='transfer'){form.elements.fromAccount.value=item.fromAccount||'';form.elements.toAccount.value=item.toAccount||'';}if(item.type==='card_payment'){form.elements.cardName.value=item.cardName||'';form.elements.paymentAccount.value=item.paymentAccount||'';}syncManualTypeFields();form.elements.date.disabled=false;form.elements.type.disabled=false;form.elements.amount.disabled=false;document.querySelector('#manualDialog h2').firstChild.textContent='Editar transação';document.getElementById('manualSubmit').textContent='Salvar alterações';document.getElementById('manualDialog').showModal();}
     document.getElementById('transactionBody').addEventListener('click',async e=>{const button=e.target.closest('[data-edit-index]');if(!button)return;await openTransactionEditor(Number(button.dataset.editIndex));});
+
+    let receivableAddTrigger=null,receivableAddSaving=false;
+    function receivableAddCanEdit(){return !cloudProfile||cloudProfile.can_view_values===true;}
+    function syncReceivableAddSource(){
+      const form=document.getElementById('receivableAddForm'),source=form.elements.source.value,card=source.startsWith('card');
+      document.getElementById('receivableAddCardNameWrap').classList.toggle('hidden',source!=='card-manual');
+      document.getElementById('receivableAddCardDueWrap').classList.toggle('hidden',!card);
+      if(card&&form.dataset.dueTouched!=='true'&&form.elements.date.value)form.elements.cardDueDate.value=dueDateForMonth(dueMonthAfter(form.elements.date.value));
+    }
+    async function openReceivableAdd({borrower='',trigger=null}={}){
+      if(!receivableAddCanEdit())return;
+      await databaseInitialization;
+      receivableAddTrigger=trigger;
+      const form=document.getElementById('receivableAddForm');
+      form.reset();form.dataset.dueTouched='';
+      populateBorrowerSuggestions();
+      const accounts=[...financialAccounts].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+      form.elements.source.innerHTML=[
+        '<option value="cash">Pix / espécie / sem conta</option>',
+        ...accounts.filter(account=>account.kind!=='card').map(account=>`<option value="account:${escapeHtml(account.id)}">Conta · ${escapeHtml(account.name)}</option>`),
+        ...accounts.filter(account=>account.kind==='card').map(account=>`<option value="card:${escapeHtml(account.id)}">Cartão · ${escapeHtml(account.name)}</option>`),
+        '<option value="card-manual">Cartão (digitar o nome)</option>'
+      ].join('');
+      const today=isoDate(new Date());
+      form.elements.borrower.value=borrower;
+      form.elements.date.value=today;
+      form.elements.expectedRepaymentDate.value=addDaysIso(today,30);
+      document.getElementById('receivableAddMessage').textContent='';
+      const submit=document.getElementById('receivableAddSubmit');
+      submit.disabled=false;submit.textContent='Adicionar';
+      syncReceivableAddSource();
+      document.getElementById('receivableAddDialog').showModal();
+      (borrower?form.elements.description:form.elements.borrower).focus();
+    }
+    document.getElementById('loanAddOpen').addEventListener('click',e=>openReceivableAdd({trigger:e.currentTarget}));
+    document.getElementById('receivableAddForm').elements.source.addEventListener('change',syncReceivableAddSource);
+    document.getElementById('receivableAddForm').elements.date.addEventListener('change',syncReceivableAddSource);
+    document.getElementById('receivableAddForm').elements.cardDueDate.addEventListener('input',e=>{e.currentTarget.form.dataset.dueTouched='true';});
+    document.getElementById('receivableAddDialog').addEventListener('close',()=>{receivableAddTrigger?.focus?.();receivableAddTrigger=null;});
+    document.getElementById('receivableAddForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(receivableAddSaving||!receivableAddCanEdit())return;
+      const form=e.currentTarget,message=document.getElementById('receivableAddMessage'),submit=document.getElementById('receivableAddSubmit');
+      const source=form.elements.source.value;
+      const account=source.includes(':')?financialAccounts.find(item=>item.id===source.slice(source.indexOf(':')+1)):null;
+      let item;
+      try{
+        item=buildReceivableTransaction({
+          borrower:form.elements.borrower.value,
+          description:form.elements.description.value,
+          amount:Number(form.elements.amount.value),
+          date:form.elements.date.value,
+          expectedRepaymentDate:form.elements.expectedRepaymentDate.value,
+          sourceKind:source.startsWith('card')?'card':source.startsWith('account')?'account':'cash',
+          accountId:account&&account.kind!=='card'?account.id:null,
+          accountName:account&&account.kind!=='card'?account.name:'',
+          cardName:source==='card-manual'?form.elements.cardName.value:(account?.name||''),
+          cardAccountId:account&&account.kind==='card'?account.id:null,
+          cardDueDate:form.elements.cardDueDate.value
+        });
+      }catch(error){
+        message.textContent=error.message||'Confira os campos e tente de novo.';
+        if(error.field&&form.elements[error.field])form.elements[error.field].focus();
+        return;
+      }
+      receivableAddSaving=true;submit.disabled=true;submit.textContent='Adicionando…';message.textContent='';
+      try{
+        await databaseInitialization;
+        // Garante que ele veja o que acabou de lançar, mesmo com filtro ativo.
+        const today=isoDate(new Date()),info=receivableInfo(item,today);
+        if(loanViewMode==='month'&&!info.overdue&&monthKey(getDate({date:info.dueDate||item.date}))!==monthKey(new Date()))loanViewMode='all';
+        if(loanPersonFilter&&loanPersonFilter!==receivablePersonKey(item))loanPersonFilter=receivablePersonKey(item);
+        if(loanSearchTerm&&!filterReceivables([item],{search:loanSearchTerm}).length){loanSearchTerm='';document.getElementById('loanSearch').value='';}
+        loanAddNotice=`Lançado: ${item.borrower} te deve ${brl.format(item.amount)} — combinado para ${displayLoanDate(item.expectedRepaymentDate)}.`;
+        await useTransactions([...transactions,item]);
+        document.getElementById('receivableAddDialog').close();
+      }catch(error){
+        loanAddNotice='';
+        message.textContent=error.message||'Não foi possível adicionar. Confira e tente de novo.';
+      }finally{
+        receivableAddSaving=false;submit.disabled=false;submit.textContent='Adicionar';
+      }
+    });
     let payingIndex=null;
     function openReceivablePayment(index){const item=transactions[index];if(!item||!isReceivable(item))return;const info=receivableInfo(item,isoDate(new Date()));if(info.remaining<=0)return;payingIndex=index;const form=document.getElementById('receivablePaymentForm');form.reset();form.elements.index.value=String(index);document.getElementById('receivablePaymentSubtitle').textContent=`${item.borrower||'Pessoa não informada'} · ${item.description}`;document.getElementById('receivablePaymentRemaining').textContent=`Falta receber ${brl.format(info.remaining)} de ${brl.format(info.amount)}${info.paidAmount>0?` (já pagou ${brl.format(info.paidAmount)})`:''}.`;form.elements.amount.value=info.remaining.toFixed(2);form.elements.amount.max=info.remaining.toFixed(2);form.elements.date.value=isoDate(new Date());document.getElementById('receivablePaymentMessage').textContent='';document.getElementById('receivablePaymentDialog').showModal();form.elements.amount.focus();form.elements.amount.select();}
     document.getElementById('receivablePaymentForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;await databaseInitialization,index=payingIndex??Number(form.elements.index.value),item=transactions[index],message=document.getElementById('receivablePaymentMessage');if(!item){message.textContent='Lançamento não encontrado. Feche e tente de novo.';return;}try{const updated=addReceivablePayment(item,{id:`payment-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,amount:Number(form.elements.amount.value),date:form.elements.date.value,note:form.elements.note.value});const base=transactions.slice();base[index]=updated;await useTransactions(base);payingIndex=null;document.getElementById('receivablePaymentDialog').close();}catch(error){message.textContent=error.message||'Não foi possível registrar o pagamento.';}});
-    document.getElementById('cardLoansList').addEventListener('click',async e=>{if(e.target.closest('[data-loan-clear-filters]')){loanPersonFilter='';loanSearchTerm='';document.getElementById('loanSearch').value='';renderCardLoans();return;}const payButton=e.target.closest('[data-pay-loan]');if(payButton){await databaseInitialization;openReceivablePayment(Number(payButton.dataset.payLoan));return;}const button=e.target.closest('[data-edit-loan]');if(!button)return;await openTransactionEditor(Number(button.dataset.editLoan));});
-    document.querySelectorAll('[data-loan-view]').forEach(button=>button.addEventListener('click',()=>{loanViewMode=button.dataset.loanView;renderCardLoans();}));
-    document.getElementById('loanPeopleSummary').addEventListener('click',e=>{
-      if(e.target.closest('[data-loan-person-clear]')){loanPersonFilter='';renderCardLoans();return;}
+    document.getElementById('cardLoansList').addEventListener('click',async e=>{const addButton=e.target.closest('[data-loan-add]');if(addButton){await openReceivableAdd({trigger:addButton});return;}if(e.target.closest('[data-loan-clear-filters]')){loanPersonFilter='';loanSearchTerm='';document.getElementById('loanSearch').value='';renderCardLoans();return;}const payButton=e.target.closest('[data-pay-loan]');if(payButton){await databaseInitialization;openReceivablePayment(Number(payButton.dataset.payLoan));return;}const button=e.target.closest('[data-edit-loan]');if(!button)return;await openTransactionEditor(Number(button.dataset.editLoan));});
+    document.querySelectorAll('[data-loan-view]').forEach(button=>button.addEventListener('click',()=>{loanViewMode=button.dataset.loanView;loanAddNotice='';renderCardLoans();}));
+    document.getElementById('loanPeopleSummary').addEventListener('click',async e=>{
+      const addPerson=e.target.closest('[data-loan-add-person]');
+      if(addPerson){await openReceivableAdd({borrower:addPerson.dataset.loanAddPerson,trigger:addPerson});return;}
+      if(e.target.closest('[data-loan-person-clear]')){loanPersonFilter='';loanAddNotice='';renderCardLoans();return;}
       const button=e.target.closest('[data-loan-person]');if(!button)return;
-      loanPersonFilter=loanPersonFilter===button.dataset.loanPerson?'':button.dataset.loanPerson;
+      loanPersonFilter=loanPersonFilter===button.dataset.loanPerson?'':button.dataset.loanPerson;loanAddNotice='';
       renderCardLoans();
     });
-    document.getElementById('loanSearch').addEventListener('input',e=>{loanSearchTerm=e.currentTarget.value;renderCardLoans();});
+    document.getElementById('loanSearch').addEventListener('input',e=>{loanSearchTerm=e.currentTarget.value;loanAddNotice='';renderCardLoans();});
 document.getElementById('showStatementDate').addEventListener('change',e=>{showStatementDate=e.currentTarget.checked;renderCardLoans();});
     addHint(document.querySelector('#importDialog h2'),'import'); addHint(document.querySelector('#manualDialog h2'),'manual');
     function syncThemeControl(){const group=document.getElementById('themeToggle'),light=document.body.classList.contains('light');group.querySelectorAll('[data-theme-mode]').forEach(button=>{const active=button.dataset.themeMode===(light?'light':'dark');button.classList.toggle('tab-active',active);button.classList.toggle('text-slate-400',!active);button.setAttribute('aria-checked',String(active));});requestAnimationFrame(()=>updateGlassTabSlider(group));}

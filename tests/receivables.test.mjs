@@ -31,7 +31,8 @@ const api = new Function(`
   return { isReceivable, isLegacyCardLoan, receivablePayments, receivablePaidAmount,
     receivableRemaining, receivableDueDate, receivableInfo, addReceivablePayment,
     summarizeReceivables, summarizeReceivablesByPerson, receivableAgenda, validateBackup,
-    cleanReceivableDescription, receivablePersonKey, filterReceivables };
+    cleanReceivableDescription, receivablePersonKey, filterReceivables,
+    buildReceivableTransaction, isValidIsoDate };
 `)();
 
 const TODAY = '2026-12-27';
@@ -207,4 +208,60 @@ test('filtro por pessoa e busca na agenda de recebimentos', () => {
   assert.equal(api.filterReceivables(items, { search: 'ana tenis' }).length, 1);
   assert.equal(api.filterReceivables(items, {}).length, 4);
   assert.equal(api.filterReceivables(items, { personKey: api.receivablePersonKey('Ana'), search: 'mercado' }).length, 1);
+});
+
+test('caminho direto da aba monta recebível Pix/conta reconhecido, sem pagamento', () => {
+  const item = api.buildReceivableTransaction({
+    borrower: ' Ana ', description: 'Pix do aluguel', amount: 250.5,
+    date: '2026-12-27', expectedRepaymentDate: '2027-01-10',
+    sourceKind: 'account', accountId: 'acc-1', accountName: 'Conta corrente'
+  });
+  assert.equal(api.isReceivable(item), true);
+  assert.equal(item.borrower, 'Ana');
+  assert.equal(item.category, 'Empréstimo');
+  assert.equal(item.type, 'out');
+  assert.equal(item.card, false);
+  assert.equal(item.accountId, 'acc-1');
+  assert.equal(api.receivableDueDate(item), '2027-01-10');
+  assert.equal(api.receivableRemaining(item), 250.5);
+  assert.deepEqual(item.receivablePayments, []);
+  // descrição vazia ganha um texto claro, sem travar o lançamento
+  const semDescricao = api.buildReceivableTransaction({
+    borrower: 'Bruno', amount: 80, date: '2026-12-27',
+    expectedRepaymentDate: '2027-01-05', sourceKind: 'cash'
+  });
+  assert.equal(semDescricao.description, 'Empréstimo para Bruno');
+  assert.equal(semDescricao.accountId, null);
+});
+
+test('caminho direto no cartão guarda fatura separada da data combinada', () => {
+  const item = api.buildReceivableTransaction({
+    borrower: 'Ana', description: 'Compra dividida', amount: 400,
+    date: '2026-12-20', expectedRepaymentDate: '2027-02-01',
+    sourceKind: 'card', cardName: 'Cartão Exemplo', cardAccountId: 'card-1',
+    cardDueDate: '2027-01-15'
+  });
+  assert.equal(item.card, true);
+  assert.equal(item.cardName, 'Cartão Exemplo');
+  assert.equal(item.cardAccountId, 'card-1');
+  assert.equal(item.cardDueDate, '2027-01-15');
+  assert.equal(api.receivableDueDate(item), '2027-02-01'); // combinada manda na agenda
+  assert.equal(item.accountId, null);
+});
+
+test('caminho direto valida pessoa, valor e datas apontando o campo', () => {
+  const base = { borrower: 'Ana', amount: 100, date: '2026-12-27', expectedRepaymentDate: '2027-01-10' };
+  const fieldOf = input => {
+    try { api.buildReceivableTransaction(input); } catch (error) { return error.field; }
+    return null;
+  };
+  assert.equal(fieldOf({ ...base, borrower: '  ' }), 'borrower');
+  assert.equal(fieldOf({ ...base, amount: 0 }), 'amount');
+  assert.equal(fieldOf({ ...base, amount: -5 }), 'amount');
+  assert.equal(fieldOf({ ...base, date: '2026-02-30' }), 'date');
+  assert.equal(fieldOf({ ...base, expectedRepaymentDate: '' }), 'expectedRepaymentDate');
+  assert.equal(fieldOf({ ...base, sourceKind: 'card', cardName: '', cardDueDate: '2027-01-15' }), 'cardName');
+  assert.equal(fieldOf({ ...base, sourceKind: 'card', cardName: 'X', cardDueDate: 'não é data' }), 'cardDueDate');
+  assert.equal(api.isValidIsoDate('2026-12-27'), true);
+  assert.equal(api.isValidIsoDate('2026-13-01'), false);
 });

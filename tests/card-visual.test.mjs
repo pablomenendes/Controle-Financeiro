@@ -25,9 +25,9 @@ const api = new Function(`
   return { CARD_COLOR_PRESETS, CARD_BRANDS, CARD_BRAND_IMAGES, cardBrandImage,
     maskedCardNumber, normalizeCardColor, isValidCardColor,
     cardColorLabel, cardGradient, cardContrastRatio, cardForeground,
-    defaultCardColor, validateCardLast4, normalizeCardBrand,
+    defaultCardColor, initialCardColor, validateCardLast4, normalizeCardBrand,
     cardPersonalization, statementMatchesCard, filterStatementsByCard,
-    duplicateAccountForName };
+    duplicateAccountForName, accountDeletionInfo };
 `)();
 
 test('paleta pronta tem roxo, azul, preto/grafite e rótulos', () => {
@@ -198,4 +198,65 @@ test('nome duplicado aponta a conta existente para personalizar (sem duplicar)',
   assert.equal(api.duplicateAccountForName(accounts, 'Cartão Novo'), null);
   assert.equal(api.duplicateAccountForName(accounts, '   '), null);
   assert.equal(api.duplicateAccountForName(null, 'Nubank'), null);
+});
+
+test('cor congelada ao abrir não muda ao digitar o nome (regressão)', () => {
+  // Cartão novo: uma única cor inicial, independente do texto digitado.
+  const frozenNew = api.initialCardColor(null);
+  assert.ok(api.isValidCardColor(frozenNew));
+  assert.equal(api.initialCardColor({}), frozenNew);
+  for (const typed of ['', 'N', 'Nu', 'Nub', 'Nubank', 'Cartão Azul', 'Outro nome']) {
+    const draft = { name: typed || 'Meu cartão', kind: 'card', cardColor: frozenNew };
+    assert.equal(api.cardPersonalization(draft).color, frozenNew, typed);
+  }
+  // Existente sem cor salva: congela na padrão dele ao abrir; renomear
+  // no formulário não troca a cor da prévia.
+  const old = { id: 'a1', name: 'Nubank', kind: 'card' };
+  const frozenOld = api.initialCardColor(old);
+  assert.equal(frozenOld, api.defaultCardColor(old));
+  for (const typed of ['N', 'Nubank', 'Nubank Roxo', '']) {
+    const draft = { ...old, name: typed || 'Meu cartão', cardColor: frozenOld };
+    assert.equal(api.cardPersonalization(draft).color, frozenOld, typed);
+  }
+  // Existente com cor salva: a inicial é a salva, não a padrão do nome.
+  assert.equal(api.initialCardColor({ name: 'Nubank', cardColor: '#2563EB' }), '#2563eb');
+  // Escolha explícita continua valendo sobre a congelada.
+  const chosen = api.cardPersonalization(
+    { name: 'Nubank', kind: 'card', cardColor: '#059669' });
+  assert.equal(chosen.color, '#059669');
+  assert.equal(chosen.isDefaultColor, false);
+});
+
+
+test('aviso antes de excluir: cartão/conta, vínculo bloqueia, sem desfazer', () => {
+  const card = { id: 'c1', name: 'Nubank', kind: 'card' };
+  const bank = { id: 'a1', name: 'Conta principal', kind: 'bank' };
+  // sem lançamentos vinculados: confirma com nome e consequência exata
+  const free = api.accountDeletionInfo(card, []);
+  assert.equal(free.canDelete, true);
+  assert.equal(free.linked, false);
+  assert.equal(free.title, 'Excluir o cartão “Nubank”?');
+  assert.equal(free.confirmLabel, 'Excluir cartão');
+  assert.match(free.message, /removido da lista de contas e cartões/);
+  assert.match(free.message, /lançamentos não são apagados/);
+  assert.match(free.message, /Não há desfazer/);
+  // conta (não cartão) usa o rótulo certo
+  const freeBank = api.accountDeletionInfo(bank, [{ accountId: 'outra' }]);
+  assert.equal(freeBank.title, 'Excluir a conta “Conta principal”?');
+  assert.equal(freeBank.confirmLabel, 'Excluir conta');
+  assert.equal(freeBank.canDelete, true);
+  // qualquer vínculo por id bloqueia (compra, fatura, transferência, pagamento)
+  for (const field of ['accountId', 'cardAccountId', 'fromAccountId',
+    'toAccountId', 'paymentAccountId']) {
+    const info = api.accountDeletionInfo(card, [{ [field]: 'c1' }]);
+    assert.equal(info.linked, true, field);
+    assert.equal(info.canDelete, false, field);
+    assert.match(info.message, /não pode ser excluído agora/);
+    assert.match(info.message, /Nada foi apagado/);
+  }
+  const linkedBank = api.accountDeletionInfo(bank, [{ accountId: 'a1' }]);
+  assert.match(linkedBank.message, /não pode ser excluída agora/);
+  // entradas inválidas não quebram
+  assert.equal(api.accountDeletionInfo(null, []), null);
+  assert.equal(api.accountDeletionInfo(card, null).canDelete, true);
 });

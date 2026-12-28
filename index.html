@@ -220,7 +220,7 @@
     body.values-restricted:not(.loans-only) main [data-tab-panel]:not(#transactionsInsights),body.values-restricted #unlinkedNotice,body.values-restricted #backupReminder { display:none!important }
     body.values-restricted:not(.loans-only) #dashboardSidebar .sidebar-link:not([data-tab-link="mes"]) { display:none!important }
     body.loans-only #dashboardSidebar .sidebar-link:not([data-tab-link="quem-me-deve"]) { display:none!important }
-    body.values-restricted #transactionBody .edit-transaction,body.values-restricted #exportCsv,body.values-restricted #transactionActions,body.values-restricted #importOpen,body.values-restricted #backupOpen,body.values-restricted #rulesOpen,body.values-restricted #budgetOpen,body.values-restricted #accountOpen,body.values-restricted #recurrenceOpen,body.values-restricted #goalOpen,body.values-restricted #manualOpen,body.values-restricted #accountOpenInline,body.values-restricted #budgetOpenInline,body.values-restricted #recurrenceOpenInline,body.values-restricted #goalOpenInline,body.values-restricted #statementImportOpen,body.values-restricted #monthImportOpen { display:none!important }
+    body.values-restricted #transactionBody .edit-transaction,body.values-restricted #exportCsv,body.values-restricted #transactionActions,body.values-restricted #importOpen,body.values-restricted #backupOpen,body.values-restricted #rulesOpen,body.values-restricted #budgetOpen,body.values-restricted #accountOpen,body.values-restricted #recurrenceOpen,body.values-restricted #goalOpen,body.values-restricted #manualOpen,body.values-restricted #accountOpenInline,body.values-restricted #budgetOpenInline,body.values-restricted #recurrenceOpenInline,body.values-restricted #goalOpenInline,body.values-restricted #statementImportOpen,body.values-restricted #monthImportOpen,body.values-restricted #categoryImportOpen,body.values-restricted #cashflowImportOpen { display:none!important }
     #restrictedNotice { display:none }
     body.values-restricted #restrictedNotice { display:block }
     body.values-restricted #transactionBody .amount-cell { color:#94a3b8!important }
@@ -475,6 +475,49 @@
       .profile-dropdown { top:calc(100% + 10px) }
     }
     @media (prefers-reduced-motion:reduce) { .bank-card-visual,.profile-dropdown { animation:none!important }.bank-card-visual,.sidebar-link,.profile-chevron,#dashboardSidebar,.sidebar-link span,.glass-tab-slider,.sidebar-glass-slider { transition-duration:0ms!important } }
+
+    /* Tela Mês otimizada: hierarquia, grade única e estados enxutos. */
+    .month-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px }
+    .month-toolbar-controls { display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-left:auto }
+    #monthNav,#periodControls,#themeToggle { height:44px;align-items:center }
+    #monthNav.is-secondary { opacity:.62 }
+    #monthNav.is-secondary:hover,#monthNav.is-secondary:focus-within { opacity:1 }
+    .period-btn { min-height:36px }
+    #globalSearchPanel { width:100% }
+    .month-kpis { display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .month-kpi { padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:flex-start }
+    .month-kpi--featured { grid-column:1/-1;border-color:rgba(251,113,133,.35);background:linear-gradient(145deg,rgba(76,5,25,.55),rgba(15,23,42,.78)) }
+    body.light .month-kpi--featured { background:linear-gradient(145deg,#fff1f2,#fff);border-color:#fecdd3 }
+    .month-kpi-label { display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#94a3b8 }
+    body.light .month-kpi-label { color:#475569 }
+    .month-kpi-value { margin-top:8px;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap }
+    .month-kpi--featured .month-kpi-value { font-size:36px }
+    .month-kpi-note { margin-top:6px;font-size:12px;line-height:1.45;color:#64748b;font-variant-numeric:tabular-nums }
+    body.light .month-kpi-note { color:#475569 }
+    .month-kpi-change { margin-top:auto;padding-top:8px;font-size:12px;color:#64748b }
+    body.light .text-teal-300 { color:#0f766e!important }
+    @media (min-width:1024px) {
+      .month-kpis { grid-template-columns:1.45fr 1fr 1fr 1fr 1.1fr }
+      .month-kpi--featured { grid-column:auto }
+    }
+    @media (max-width:640px) {
+      .month-toolbar-controls { width:100%;margin-left:0 }
+      #periodControls { order:3;width:100%;justify-content:space-between }
+      #periodControls .period-btn { flex:1;padding-left:6px;padding-right:6px }
+      .month-kpi { padding:14px;min-height:104px }
+      .month-kpi-value { font-size:21px }
+      .month-kpi--featured .month-kpi-value { font-size:32px }
+    }
+    .category-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0 }
+    .category-row + .category-row { border-top:1px solid rgba(51,65,85,.45) }
+    body.light .category-row + .category-row { border-top-color:#e2e8f0 }
+    .category-bar { grid-column:1/-1;height:5px;border-radius:999px;background:rgba(100,116,139,.25);overflow:hidden }
+    .category-bar > span { display:block;height:100%;border-radius:999px }
+    .month-empty-strip { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px dashed rgba(100,116,139,.45);border-radius:14px;font-size:13px;color:#94a3b8 }
+    body.light .month-empty-strip { color:#475569;border-color:#cbd5e1 }
+    .cashflow-wrap { height:260px }
+    .cashflow-wrap.is-compact { height:150px }
+    @media (max-width:640px) { .cashflow-wrap { height:210px } .cashflow-wrap.is-compact { height:140px } }
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30">
@@ -523,13 +566,13 @@
     });
   </script>  <div id="dashboardApp" class="relative z-[1] hidden mx-auto min-h-screen w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-10">
     <aside id="dashboardSidebar" aria-label="Navegação principal"><button id="sidebarToggle" type="button" class="sidebar-brand" data-sidebar-toggle aria-label="Expandir menu" title="Expandir menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="sidebar-nav" role="tablist" aria-label="Abas principais"><span class="sidebar-glass-slider" aria-hidden="true"></span><a class="sidebar-link is-active" href="#mes" data-tab-link="mes" role="tab" aria-selected="true" title="Mês" aria-label="Mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Mês</span></a><a class="sidebar-link" href="#cartao" data-tab-link="cartao" role="tab" aria-selected="false" title="Cartão" aria-label="Cartão"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>Cartão</span></a><a class="sidebar-link" href="#quem-me-deve" data-tab-link="quem-me-deve" role="tab" aria-selected="false" title="Quem me deve" aria-label="Quem me deve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v13H4zM8 10h8m-8 4h5M7 3h10"/></svg><span>Quem me deve</span></a><a class="sidebar-link" href="#mais" data-tab-link="mais" role="tab" aria-selected="false" title="Mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></a></nav></aside>
-    <header id="dashboardHeader" class="mb-7 flex flex-col gap-5"><div class="flex flex-wrap items-start justify-between gap-4"><div class="flex shrink-0 items-center gap-3.5"><div class="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/20"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 14l4-4 4 4 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><p class="text-xs font-semibold uppercase tracking-[.18em] text-slate-500">Finanças pessoais</p><h1 id="dashboardTitle" class="mt-0.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">Mês</h1></div></div><div class="flex items-center gap-2"><details id="transactionActions" class="profile-menu transaction-actions"><summary class="transaction-action-summary" aria-label="Abrir ações de transação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke-linecap="round"/></svg><span>Nova transação</span><svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="profile-dropdown transaction-action-dropdown"><button id="manualOpen" type="button" class="profile-action">Nova transação manual</button><button id="importOpen" type="button" class="profile-action">Importar dados</button></div></details><details id="profileMenu" class="profile-menu"><summary aria-label="Abrir configurações da conta"><span id="profileAvatar" class="profile-avatar">P</span><span class="profile-summary-text"><strong id="sessionName"></strong><small>Conta e configurações</small></span><svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="profile-dropdown"><div class="profile-dropdown-heading"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sua conta</span><p id="profileEmail" class="mt-1 truncate text-xs text-slate-400"></p></div><button id="manageAccessOpen" type="button" class="profile-action hidden">Gerenciar acessos</button><button id="accountOpen" type="button" class="profile-action">Gerenciar contas</button><button id="backupOpen" type="button" class="profile-action">Backup e restauração</button><button id="rulesOpen" type="button" class="profile-action">Regras de categorização</button><button id="signOutButton" type="button" class="profile-action profile-action-danger">Sair da conta</button></div></details></div></div><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex flex-wrap items-center gap-2.5"><span id="demoBadge" class="inline-flex h-9 items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/[.07] px-3 text-xs font-medium text-amber-200"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Dados demonstrativos</span></div><div class="flex flex-wrap items-center gap-2.5"><div id="monthNav" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/70 p-1" aria-label="Escolher o mês"><button type="button" id="monthPrev" class="grid h-10 w-10 place-items-center rounded-lg text-lg text-slate-300 transition hover:bg-slate-800 hover:text-white" aria-label="Mês anterior">‹</button><span id="monthNavLabel" class="min-w-36 px-1 text-center text-sm font-semibold text-slate-100" aria-live="polite"></span><button type="button" id="monthNext" class="grid h-10 w-10 place-items-center rounded-lg text-lg text-slate-300 transition hover:bg-slate-800 hover:text-white" aria-label="Próximo mês">›</button><button type="button" id="monthToday" class="min-h-10 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 transition hover:text-white">Hoje</button></div><div id="periodControls" class="glass-tabs flex min-h-11 flex-wrap items-center rounded-xl border border-slate-800 bg-slate-900/70 p-1" aria-label="Filtrar período"><span id="periodGlassSlider" class="glass-tab-slider" aria-hidden="true"></span><button data-period="month" class="period-btn tab-active rounded-lg px-3 py-2 text-xs font-medium transition hover:text-white">Este mês</button><button data-period="quarter" class="period-btn rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-white">3 meses</button><button data-period="year" class="period-btn rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-white">Ano</button><button data-period="custom" class="period-btn rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-white">Personalizado</button></div><div id="themeToggle" class="glass-tabs flex h-11 w-[5.5rem] items-center rounded-xl border border-slate-700 bg-slate-900/70 p-1" role="radiogroup" aria-label="Tema da interface"><button type="button" data-theme-mode="light" class="theme-mode-btn tab-active flex h-9 flex-1 items-center justify-center rounded-lg text-slate-400 transition" role="radio" aria-label="Tema claro" title="Tema claro" aria-checked="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke-linecap="round"/></svg></button><button type="button" data-theme-mode="dark" class="theme-mode-btn flex h-9 flex-1 items-center justify-center rounded-lg text-slate-400 transition" role="radio" aria-label="Tema escuro" title="Tema escuro" aria-checked="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="glass-tab-slider" aria-hidden="true"></span></div></div></div></header>
+    <header id="dashboardHeader" class="mb-4 flex flex-col gap-4"><div class="flex flex-wrap items-start justify-between gap-4"><div class="flex shrink-0 items-center gap-3.5"><div class="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/20"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 14l4-4 4 4 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><p class="text-xs font-semibold uppercase tracking-[.18em] text-slate-500">Finanças pessoais</p><h1 id="dashboardTitle" class="mt-0.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">Mês</h1></div></div><div class="flex items-center gap-2"><details id="transactionActions" class="profile-menu transaction-actions"><summary class="transaction-action-summary" aria-label="Abrir ações de transação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke-linecap="round"/></svg><span>Nova transação</span><svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="profile-dropdown transaction-action-dropdown"><button id="manualOpen" type="button" class="profile-action">Nova transação manual</button><button id="importOpen" type="button" class="profile-action">Importar dados</button></div></details><details id="profileMenu" class="profile-menu"><summary aria-label="Abrir configurações da conta"><span id="profileAvatar" class="profile-avatar">P</span><span class="profile-summary-text"><strong id="sessionName"></strong><small>Conta e configurações</small></span><svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="profile-dropdown"><div class="profile-dropdown-heading"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sua conta</span><p id="profileEmail" class="mt-1 truncate text-xs text-slate-400"></p></div><button id="manageAccessOpen" type="button" class="profile-action hidden">Gerenciar acessos</button><button id="accountOpen" type="button" class="profile-action">Gerenciar contas</button><button id="backupOpen" type="button" class="profile-action">Backup e restauração</button><button id="rulesOpen" type="button" class="profile-action">Regras de categorização</button><button id="signOutButton" type="button" class="profile-action profile-action-danger">Sair da conta</button></div></details></div></div><div class="month-toolbar"><div class="flex flex-wrap items-center gap-2.5"><span id="demoBadge" class="inline-flex h-9 items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/[.07] px-3 text-xs font-medium text-amber-200"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Dados demonstrativos</span></div><div class="month-toolbar-controls"><div id="monthNav" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/70 p-1" aria-label="Escolher o mês"><button type="button" id="monthPrev" class="grid h-10 w-10 place-items-center rounded-lg text-lg text-slate-300 transition hover:bg-slate-800 hover:text-white" aria-label="Mês anterior">‹</button><span id="monthNavLabel" class="min-w-36 px-1 text-center text-sm font-semibold text-slate-100" aria-live="polite"></span><button type="button" id="monthNext" class="grid h-10 w-10 place-items-center rounded-lg text-lg text-slate-300 transition hover:bg-slate-800 hover:text-white" aria-label="Próximo mês">›</button><button type="button" id="monthToday" class="min-h-10 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 transition hover:text-white">Hoje</button></div><div id="periodControls" class="glass-tabs flex min-h-11 flex-wrap items-center rounded-xl border border-slate-800 bg-slate-900/70 p-1" aria-label="Filtrar período"><span id="periodGlassSlider" class="glass-tab-slider" aria-hidden="true"></span><button data-period="month" class="period-btn tab-active rounded-lg px-3 text-xs font-medium transition hover:text-white">Este mês</button><button data-period="quarter" class="period-btn rounded-lg px-3 text-xs font-medium text-slate-400 transition hover:text-white">3 meses</button><button data-period="year" class="period-btn rounded-lg px-3 text-xs font-medium text-slate-400 transition hover:text-white">Ano</button><button data-period="custom" class="period-btn rounded-lg px-3 text-xs font-medium text-slate-400 transition hover:text-white">Personalizado</button></div><div id="themeToggle" class="glass-tabs flex h-11 w-[5.5rem] items-center rounded-xl border border-slate-700 bg-slate-900/70 p-1" role="radiogroup" aria-label="Tema da interface"><button type="button" data-theme-mode="light" class="theme-mode-btn tab-active flex h-9 flex-1 items-center justify-center rounded-lg text-slate-400 transition" role="radio" aria-label="Tema claro" title="Tema claro" aria-checked="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke-linecap="round"/></svg></button><button type="button" data-theme-mode="dark" class="theme-mode-btn flex h-9 flex-1 items-center justify-center rounded-lg text-slate-400 transition" role="radio" aria-label="Tema escuro" title="Tema escuro" aria-checked="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="glass-tab-slider" aria-hidden="true"></span></div></div></div></header>
 
-    <section id="globalSearchPanel" class="relative z-20 -mt-4 mb-6 max-w-2xl" aria-label="Pesquisar lançamentos">
+    <section id="globalSearchPanel" class="relative z-20 mb-4" aria-label="Pesquisar lançamentos">
       <label for="globalSearchInput" class="sr-only">Pesquisar lançamentos, compras e entradas</label>
       <div class="relative">
         <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4" stroke-linecap="round"/></svg>
-        <input id="globalSearchInput" type="search" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false" autocomplete="off" placeholder="Pesquisar lançamentos, compras ou entradas..." class="w-full rounded-2xl border border-slate-700 bg-slate-900/80 py-3 pl-11 pr-12 text-sm text-slate-200 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-400/15" />
+        <input id="globalSearchInput" type="search" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false" autocomplete="off" placeholder="Pesquisar lançamentos, compras ou entradas..." class="h-11 w-full rounded-xl border border-slate-700 bg-slate-900/80 pl-11 pr-12 text-sm text-slate-200 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-400/15" />
         <button id="globalSearchClear" type="button" class="absolute right-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-800 hover:text-white" aria-label="Limpar pesquisa">✕</button>
       </div>
       <div id="globalSearchResults" class="absolute left-0 right-0 top-full mt-2 hidden max-h-[min(55vh,420px)] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-2 shadow-2xl" role="listbox" aria-label="Resultados da pesquisa"></div>
@@ -539,46 +582,56 @@
       <div id="restrictedNotice" class="mb-5 rounded-xl border border-indigo-400/25 bg-indigo-400/[.06] p-4 text-sm text-indigo-200">O responsável ocultou os valores para este acesso. Você pode consultar descrições, datas e categorias, mas não verá saldos nem despesas.</div>
       <section id="backupReminder" class="mb-5 hidden rounded-2xl border border-amber-400/25 bg-amber-400/[.06] p-4 sm:items-center sm:justify-between"><div><p class="text-sm font-semibold text-amber-200">Está na hora de salvar um backup</p><p id="backupReminderText" class="mt-1 text-xs text-slate-400">Baixe uma cópia JSON para guardar seus dados financeiros.</p></div><div class="mt-3 flex gap-2 sm:mt-0"><button id="backupReminderExport" class="rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-slate-950">Exportar backup</button><button id="backupReminderDismiss" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300">Dispensar</button></div></section>
       <!-- KPIs: atualizados pelo filtro de período -->
-      <section id="overviewSection" data-tab-panel="mes" class="tab-panel grid scroll-mt-8 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo do mês">
-      <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-        <p class="text-sm font-medium text-slate-400">Recebi</p>
-        <p id="kpi-income" class="mt-4 text-3xl font-semibold tracking-tight text-emerald-400">—</p>
-        <p class="mt-1 text-xs text-slate-500">Entradas na conta no período</p>
-        <p class="mt-3 text-xs text-slate-500"><span id="income-change" class="font-semibold"></span> vs. período anterior</p>
+      <section id="overviewSection" data-tab-panel="mes" class="tab-panel month-kpis scroll-mt-8" aria-label="Resumo do mês">
+      <article class="card soft-shadow month-kpi month-kpi--featured rounded-2xl">
+        <p class="month-kpi-label"><span id="kpi-expense-label">Gastei no mês</span></p>
+        <p id="kpi-expense" class="month-kpi-value text-rose-400">—</p>
+        <p id="expense-note" class="month-kpi-note">Tudo que comprei: conta + cartão</p>
+        <p id="expense-change-wrap" class="month-kpi-change"><span id="expense-change" class="font-semibold"></span> vs. período anterior</p>
       </article>
-      <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-        <p class="text-sm font-medium text-slate-400">Gastei</p>
-        <p id="kpi-expense" class="mt-4 text-3xl font-semibold tracking-tight text-rose-400">—</p>
-        <p class="mt-1 text-xs text-slate-500">Tudo que comprei: conta + cartão</p>
-        <p class="mt-3 text-xs text-slate-500"><span id="expense-change" class="font-semibold"></span> vs. período anterior</p>
+      <article class="card soft-shadow month-kpi rounded-2xl">
+        <p class="month-kpi-label">Recebi</p>
+        <p id="kpi-income" class="month-kpi-value text-emerald-400">—</p>
+        <p class="month-kpi-note">Entradas na conta no período</p>
+        <p id="income-change-wrap" class="month-kpi-change"><span id="income-change" class="font-semibold"></span> vs. período anterior</p>
       </article>
-      <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-        <p class="text-sm font-medium text-slate-400">Saiu da conta</p>
-        <p id="kpi-cashout" class="mt-4 text-3xl font-semibold tracking-tight text-sky-300">—</p>
-        <p id="cashout-note" class="mt-1 text-xs text-slate-500">Gastos da conta + fatura paga</p>
-        <p class="mt-3 text-xs text-slate-500">A fatura entra aqui como baixa única</p>
+      <article class="card soft-shadow month-kpi rounded-2xl">
+        <p class="month-kpi-label">Saiu da conta</p>
+        <p id="kpi-cashout" class="month-kpi-value text-sky-300">—</p>
+        <p id="cashout-note" class="month-kpi-note">Gastos da conta + fatura paga</p>
+        <p class="month-kpi-change">Fatura como baixa única</p>
       </article>
-      <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-        <p class="text-sm font-medium text-slate-400">Fatura a pagar</p>
-        <p id="kpi-next-statement" class="mt-4 text-3xl font-semibold tracking-tight text-amber-300">—</p>
-        <p id="next-statement-note" class="mt-1 text-xs text-slate-500">Nenhuma fatura em aberto</p>
-        <button type="button" id="nextStatementOpen" class="statement-action mt-3 hidden rounded-lg border border-amber-300/40 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/10">Ver fatura</button>
+      <article class="card soft-shadow month-kpi rounded-2xl">
+        <p class="month-kpi-label"><span id="kpi-balance-label">Sobrou no mês</span></p>
+        <p id="kpi-balance" class="month-kpi-value text-teal-300">—</p>
+        <p class="month-kpi-note">Recebi − Saiu da conta (caixa)</p>
+        <p class="month-kpi-change">Não é o mesmo que Gastei</p>
+      </article>
+      <article class="card soft-shadow month-kpi rounded-2xl">
+        <p class="month-kpi-label">Fatura a pagar</p>
+        <p id="kpi-next-statement" class="month-kpi-value text-amber-300">—</p>
+        <p id="next-statement-note" class="month-kpi-note">Nenhuma fatura em aberto</p>
+        <p class="month-kpi-change"><button type="button" id="nextStatementOpen" class="statement-action hidden min-h-9 rounded-lg border border-amber-300/40 px-3 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/10">Ver fatura</button></p>
       </article>
     </section>
     <div id="unlinkedNotice" data-tab-panel="mes" class="tab-panel mt-4 hidden items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-400/[.06] px-4 py-3 text-sm text-amber-200" role="status"><span id="unlinkedNoticeText"></span><button id="linkUnassignedOpen" type="button" class="shrink-0 rounded-lg border border-amber-300/40 px-3 py-2 text-xs font-semibold text-amber-100 transition hover:bg-amber-400/10">Vincular conta</button></div>
 
-      <section data-tab-panel="mes" class="tab-panel mt-6 grid gap-6 xl:grid-cols-[1.65fr_1fr]" aria-label="Gráficos financeiros">
-        <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-          <div class="mb-6 flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-semibold text-slate-100">Fluxo de caixa</h2><p class="mt-1 text-sm text-slate-500">Receitas e despesas ao longo do tempo</p><p id="cashflowPeriodNote" class="mt-1 hidden text-xs text-slate-400">Veja os filtros 3 meses ou Ano para comparar.</p></div><div class="flex items-center gap-4 text-xs text-slate-400"><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-emerald-400"></i>Receitas</span><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-rose-400"></i>Despesas</span></div></div>
-          <div class="h-[260px] sm:h-[290px]"><canvas id="cashflowChart" aria-label="Gráfico de receitas e despesas"></canvas></div>
-        </article>
-        <article class="card soft-shadow rounded-2xl p-5 sm:p-6">
-          <div class="mb-5"><h2 class="font-semibold text-slate-100">Onde você gasta</h2><p class="mt-1 text-sm text-slate-500">Despesas por categoria</p></div>
-          <div class="grid items-center gap-5 sm:grid-cols-[minmax(150px,.9fr)_1.1fr] xl:grid-cols-1 2xl:grid-cols-[minmax(150px,.9fr)_1.1fr]"><div class="mx-auto h-[190px] w-full max-w-[220px]"><canvas id="categoryChart" aria-label="Gráfico de despesas por categoria"></canvas></div><div id="categoryLegend" class="space-y-3"></div></div>
-        </article>
+      <section id="categoriesSection" data-tab-panel="mes" class="tab-panel card soft-shadow mt-4 rounded-2xl p-5" aria-label="Onde você gasta">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div><h2 class="font-semibold text-slate-100">Onde você gasta</h2><p class="mt-0.5 text-sm text-slate-500">Despesas por categoria no período</p></div>
+          <p id="categoryTopNote" class="text-xs font-medium text-slate-400"></p>
+        </div>
+        <div id="categoryBody" class="mt-3 grid items-center gap-5 sm:grid-cols-[150px_minmax(0,1fr)]">
+          <div id="categoryChartWrap" class="mx-auto h-[140px] w-full max-w-[170px]"><canvas id="categoryChart" aria-label="Gráfico de despesas por categoria"></canvas></div>
+          <div id="categoryLegend"></div>
+        </div>
+        <div id="categoryEmpty" class="month-empty-strip mt-3 hidden">
+          <span>Sem gastos neste período. Importe o extrato ou lance a primeira transação para ver onde o dinheiro foi.</span>
+          <button id="categoryImportOpen" type="button" class="statement-action min-h-11 rounded-xl border border-indigo-400/40 px-3 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-400/10">Importar extrato</button>
+        </div>
       </section>
 
-      <section data-tab-panel="mes" class="tab-panel mt-6" id="transactionsInsights" aria-label="Movimentações do mês">
+      <section data-tab-panel="mes" class="tab-panel mt-4" id="transactionsInsights" aria-label="Movimentações do mês">
         <article class="card soft-shadow overflow-hidden rounded-2xl">
           <div class="flex flex-col gap-4 border-b border-slate-800/80 p-5 sm:px-6"><div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"><div><h2 class="font-semibold text-slate-100">Movimentações do mês</h2><p class="mt-1 text-sm text-slate-500">Entradas, gastos da conta e do cartão. O pagamento da fatura aparece como uma linha única e não entra no “Gastei”.</p></div><div class="flex flex-wrap items-center gap-3"><label class="relative block w-full sm:w-64"><svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Buscar transação..." class="w-full rounded-xl border border-slate-800 bg-slate-950/70 py-2.5 pl-9 pr-3 text-sm text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10" /></label><button id="monthImportOpen" type="button" class="statement-action rounded-xl border border-indigo-400/40 px-3 py-2.5 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-400/10">Importar extrato</button><button id="exportCsv" class="rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">Baixar CSV</button></div></div><div class="flex flex-wrap gap-3">
 <div class="glass-tabs flex w-fit flex-wrap rounded-xl border border-slate-800 bg-slate-900/70 p-1" aria-label="Filtrar movimentações">
@@ -594,6 +647,19 @@
         </article>
       </section>
 
+
+      
+      <section id="cashflowSection" data-tab-panel="mes" class="tab-panel card soft-shadow mt-4 rounded-2xl p-5" aria-label="Fluxo de caixa">
+        <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <div><h2 class="font-semibold text-slate-100">Fluxo de caixa</h2><p class="mt-0.5 text-sm text-slate-500">Recebi × Gastei por mês</p><p id="cashflowPeriodNote" class="mt-1 hidden text-xs text-slate-400"></p></div>
+          <div class="flex items-center gap-4 text-xs text-slate-400"><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-emerald-400"></i>Recebi</span><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-rose-400"></i>Gastei</span></div>
+        </div>
+        <div id="cashflowWrap" class="cashflow-wrap"><canvas id="cashflowChart" aria-label="Gráfico de receitas e despesas"></canvas></div>
+        <div id="cashflowEmpty" class="month-empty-strip hidden">
+          <span>Sem movimentações neste período para montar o fluxo.</span>
+          <button id="cashflowImportOpen" type="button" class="statement-action min-h-11 rounded-xl border border-indigo-400/40 px-3 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-400/10">Importar extrato</button>
+        </div>
+      </section>
 
       <section id="cardStatementsSection" data-tab-panel="cartao" class="tab-panel card soft-shadow mt-6 scroll-mt-8 rounded-2xl p-5 sm:p-6" aria-label="Cartão e faturas" hidden>
       <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -841,8 +907,17 @@
       const income=months.map(d=>summarizeMonth(selected,monthKey(d)).received);
       const expense=months.map(d=>summarizeMonth(selected,monthKey(d)).spent);
       const monthsWithData=new Set(selected.filter(item=>['in','out'].includes(item.type)).map(item=>monthKey(getDate(item))));
-      document.getElementById('cashflowPeriodNote').classList.toggle('hidden',monthsWithData.size!==1);
+      const hasData=monthsWithData.size>0;
+      const compact=monthsWithData.size<=1;
+      const wrap=document.getElementById('cashflowWrap'),empty=document.getElementById('cashflowEmpty'),note=document.getElementById('cashflowPeriodNote');
+      if(wrap){wrap.classList.toggle('hidden',!hasData);wrap.classList.toggle('is-compact',compact);}
+      if(empty)empty.classList.toggle('hidden',hasData);
+      if(note){
+        note.classList.toggle('hidden',!hasData||!compact);
+        note.textContent=compact?'Só um mês com movimentação aqui — use 3 meses ou Ano para comparar a evolução.':'';
+      }
       if(cashChart) cashChart.destroy();
+      if(!hasData){cashChart=null;return;}
       cashChart=new Chart(document.getElementById('cashflowChart'),{type:'bar',data:{labels,datasets:[{label:'Recebi',data:income,backgroundColor:'#34d399',borderRadius:5,borderSkipped:false,maxBarThickness:30,grouped:true},{label:'Gastei',data:expense,backgroundColor:'#fb7185',borderRadius:5,borderSkipped:false,maxBarThickness:30,grouped:true}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#0f172a',borderColor:'#334155',borderWidth:1,padding:12,displayColors:true,callbacks:{label:c=>`${c.dataset.label}: ${brl.format(c.raw)}`}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#64748b',font:{family:'DM Sans'}}},y:{beginAtZero:true,grid:{color:'rgba(51,65,85,.35)'},border:{display:false},ticks:{color:'#64748b',font:{family:'DM Sans'},callback:v=>{const value=Number(v);return value>=1000?`R$ ${(value/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil`:`R$ ${value.toLocaleString('pt-BR')}`;}}}}}});
     }
     function renderCategories() {
@@ -858,7 +933,15 @@
         donutChart=new Chart(document.getElementById('categoryChart'),{type:'doughnut',data:{labels,datasets:[{data:values,backgroundColor:colors,borderColor,borderWidth:3,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tooltipColors,borderWidth:1,padding:10,callbacks:{label:c=>`${c.label}: ${brl.format(c.raw)}`}}},cutout:'72%'}});
       }
       const total=sorted.reduce((a,x)=>a+x[1],0);
-      document.getElementById('categoryLegend').innerHTML=sorted.length?sorted.slice(0,6).map(([name,value],i)=>`<div class="category-legend-item flex items-center justify-between gap-3 text-sm"><span class="flex min-w-0 items-center gap-2.5 text-slate-400"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${palette[i%palette.length]}"></i><span class="truncate">${escapeHtml(name)}</span></span><span class="shrink-0 font-medium text-slate-200">${total?(value/total*100).toFixed(0):0}%</span></div>`).join(''):'<p class="text-sm text-slate-500">Sem gastos neste período.</p>';
+      const hideValues=cloudProfile?.can_view_values===false;
+      const body=document.getElementById('categoryBody'),empty=document.getElementById('categoryEmpty'),topNote=document.getElementById('categoryTopNote');
+      if(body)body.classList.toggle('hidden',!sorted.length);
+      if(empty)empty.classList.toggle('hidden',Boolean(sorted.length));
+      if(topNote)topNote.textContent=sorted.length&&!hideValues?`Maior: ${sorted[0][0]} · ${brl.format(sorted[0][1])} (${total?(sorted[0][1]/total*100).toFixed(0):0}%)`:'';
+      document.getElementById('categoryLegend').innerHTML=sorted.slice(0,6).map(([name,value],i)=>{
+        const pct=total?Math.max(0,value/total*100):0;
+        return `<div class="category-row text-sm"><span class="flex min-w-0 items-center gap-2.5 text-slate-400"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${palette[i%palette.length]}"></i><span class="truncate">${escapeHtml(name)}</span></span><span class="shrink-0 font-medium tabular-nums text-slate-200">${hideValues?'Privado':`${brl.format(value)} · ${pct.toFixed(0)}%`}</span><span class="category-bar" aria-hidden="true"><span style="width:${pct.toFixed(1)}%;background:${palette[i%palette.length]}"></span></span></div>`;
+      }).join('');
     }
     function categoryStyle(category) { const map={Salário:'bg-emerald-400/10 text-emerald-300',Freelance:'bg-indigo-400/10 text-indigo-300',Moradia:'bg-amber-400/10 text-amber-300',Alimentação:'bg-orange-400/10 text-orange-300',Saúde:'bg-rose-400/10 text-rose-300',Transporte:'bg-sky-400/10 text-sky-300',Assinaturas:'bg-violet-400/10 text-violet-300'}; return map[category]||'bg-slate-400/10 text-slate-300'; }
     function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
@@ -1250,6 +1333,22 @@
     function summarizeMonth(items,month){
       return summarizePeriod(items,{months:[month]});
     }
+    // Caixa do período: o que entrou menos o que realmente saiu da conta.
+    // Diferente do "Gastei" (compras na conta + cartão), porque a compra no
+    // cartão só sai da conta quando a fatura é paga.
+    function cashBalanceSummary(summary){
+      const amount=roundMoney((summary?.received||0)-(summary?.cashOut||0));
+      return {amount,positive:amount>=0,label:amount>=0?'Sobrou':'Faltou'};
+    }
+    function statementDueLabel(dueDate,todayIso){
+      if(!isIsoDateValue(dueDate)||!isIsoDateValue(todayIso))return '';
+      const days=Math.round((new Date(`${dueDate}T12:00:00`)-new Date(`${todayIso}T12:00:00`))/86400000);
+      if(days===0)return 'vence hoje';
+      if(days===1)return 'vence amanhã';
+      if(days>1)return `vence em ${days} dias`;
+      if(days===-1)return 'venceu ontem';
+      return `venceu há ${Math.abs(days)} dias`;
+    }
     function categoryTotalsForPeriod(items,range){
       const totals={};
       for(const item of (items||[])){
@@ -1538,22 +1637,39 @@
       const previous=summarizePeriod(transactions,previousSummaryRange());
       const hideValues=cloudProfile?.can_view_values===false;
       const money=value=>hideValues?'Privado':brl.format(value);
+      const periodWord=selectedPeriod==='month'?'no mês':'no período';
+      document.getElementById('kpi-expense-label').textContent=`Gastei ${periodWord}`;
       document.getElementById('kpi-income').textContent=money(summary.received);
       document.getElementById('kpi-expense').textContent=money(summary.spent);
+      document.getElementById('expense-note').textContent=hideValues?'Tudo que comprei: conta + cartão':
+        `Conta ${brl.format(summary.accountSpent)} · Cartão ${brl.format(summary.cardSpent)}`;
       document.getElementById('kpi-cashout').textContent=money(summary.cashOut);
       document.getElementById('cashout-note').textContent=hideValues?'Gastos da conta + fatura paga':
         `Conta ${brl.format(summary.accountSpent)} + fatura paga ${brl.format(summary.statementPayments)}`;
+      const balance=cashBalanceSummary(summary);
+      const balanceLabel=document.getElementById('kpi-balance-label');
+      const balanceValue=document.getElementById('kpi-balance');
+      if(balanceLabel)balanceLabel.textContent=`${balance.label} ${periodWord}`;
+      if(balanceValue){
+        balanceValue.textContent=hideValues?'Privado':brl.format(Math.abs(balance.amount));
+        balanceValue.className=`month-kpi-value ${balance.positive?'text-teal-300':'text-rose-400'}`;
+      }
+      const incomeWrap=document.getElementById('income-change-wrap');
+      const expenseWrap=document.getElementById('expense-change-wrap');
+      if(incomeWrap)incomeWrap.classList.toggle('hidden',hideValues||!previous.received);
+      if(expenseWrap)expenseWrap.classList.toggle('hidden',hideValues||!previous.spent);
       setChange('income-change',percentChange(summary.received,previous.received),
         summary.received===previous.received?null:summary.received>previous.received);
       setChange('expense-change',percentChange(summary.spent,previous.spent),
         summary.spent===previous.spent?null:summary.spent<previous.spent);
-      const {statements}=buildCardStatements(transactions,isoDate(new Date()));
+      const todayIso=isoDate(new Date());
+      const {statements}=buildCardStatements(transactions,todayIso);
       const next=nextStatementToPay(statements);
       const nextButton=document.getElementById('nextStatementOpen');
       if(next&&!hideValues){
         document.getElementById('kpi-next-statement').textContent=brl.format(next.remaining);
         document.getElementById('next-statement-note').textContent=
-          `${next.cardName} · vence ${displayLoanDate(next.dueDate)}${next.overdue?' · atrasada':''}${next.othersRemaining>0?` · ${brl.format(next.othersRemaining)} é de outras pessoas`:''}`;
+          `${next.cardName} · ${statementDueLabel(next.dueDate,todayIso)} (${displayLoanDate(next.dueDate)})${next.othersRemaining>0?` · ${brl.format(next.othersRemaining)} é de outras pessoas`:''}`;
         nextButton.dataset.statementKey=next.key;
         nextButton.classList.remove('hidden');
       }else{
@@ -1562,9 +1678,20 @@
         nextButton.classList.add('hidden');
       }
       const label=document.getElementById('monthNavLabel');
-      if(label)label.textContent=selectedPeriod==='month'
-        ?`${MONTH_NAMES_FULL[periodAnchor.getMonth()]} de ${periodAnchor.getFullYear()}`
-        :periodConfig[selectedPeriod]?.label||'Período personalizado';
+      const nav=document.getElementById('monthNav');
+      if(nav)nav.classList.toggle('is-secondary',selectedPeriod!=='month');
+      if(label){
+        if(selectedPeriod==='month'){
+          label.textContent=`${MONTH_NAMES_FULL[periodAnchor.getMonth()]} de ${periodAnchor.getFullYear()}`;
+        }else if(selectedPeriod==='custom'){
+          label.textContent=`${displayLoanDate(customStart)} a ${displayLoanDate(customEnd)}`;
+        }else{
+          const months=currentPeriodMonths(),first=months[0],last=months[months.length-1];
+          label.textContent=first.getFullYear()===last.getFullYear()
+            ?`${monthNames[first.getMonth()]}–${monthNames[last.getMonth()]} de ${last.getFullYear()}`
+            :`${monthNames[first.getMonth()]} ${first.getFullYear()}–${monthNames[last.getMonth()]} ${last.getFullYear()}`;
+        }
+      }
       renderUnlinkedNotice();
     }
     function statementStatusBadge(statement){
@@ -1834,12 +1961,14 @@
       }).join(''):`<div class="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-500"><p>${filtering?'Nada encontrado com esse filtro.':loanViewMode==='month'?'Nada vencendo neste mês e nenhum atraso. Escolha “Todos” para ver o histórico completo.':'Nenhum valor a receber cadastrado. Marque “Alguém me deve este valor” ao lançar uma saída.'}</p>${filtering?'<button type="button" data-loan-clear-filters class="receivable-action mt-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Limpar filtros</button>':''}</div>`;
     }
     function renderAnalytics(){const items=periodTransactions().filter(item=>!item.projected),expenses=items.filter(item=>item.type==='out'),total=summarizePeriod(items,{}).spent,largest=expenses.slice().sort((a,b)=>b.amount-a.amount)[0],days=Math.max(1,new Set(items.map(item=>item.date)).size),cats=new Set(items.flatMap(item=>transactionParts(item).map(part=>String(part.category||'').trim()).filter(Boolean))),cards=[['Gasto médio por dia',brl.format(total/days)],['Maior despesa',largest?brl.format(largest.amount):'—'],['Categorias usadas',String(cats.size)],['Lançamentos no período',String(items.length)]];document.getElementById('analyticsSummary').innerHTML=cards.map(([label,value])=>`<div class="rounded-xl border border-slate-800 bg-slate-950/35 p-4"><p class="text-xs text-slate-500">${label}</p><p class="mt-2 text-lg font-semibold text-slate-100">${value}</p></div>`).join('');}
-    const helpText={cashout:'Saiu da conta: gastos pagos direto da conta mais a fatura paga no período, como baixa única. É o dinheiro que realmente saiu do banco.',income:'Recebi: entradas na conta no período selecionado, sem contar estornos do cartão.',expense:'Gastei: tudo que você comprou no período, na conta e no cartão, já descontando estornos. O pagamento da fatura não entra aqui, porque as compras já foram contadas quando você gastou.',statement:'Fatura a pagar: quanto falta da próxima fatura do cartão. Abra a aba Cartão para ver os itens, quem está devendo e baixar a fatura quando pagar.',period:'Os filtros atualizam indicadores, gráficos, categorias, transações e insights. Em Personalizado, selecione as datas inicial e final; a comparação usa o intervalo anterior de mesma duração.',cashflow:'Compara o total mensal de entradas e despesas. Transferências e pagamentos de fatura não alteram este fluxo consolidado. Passe o cursor sobre as barras para ver valores.',categories:'Mostra como as despesas do período se dividem por categoria. Passe o cursor sobre o gráfico para consultar valores.',transactions:'Lista as movimentações do período. Use Todas, Entradas, Saídas ou Internas para separar lançamentos; busca e paginação funcionam junto com o filtro.',insights:'Observações calculadas a partir das transações visíveis, como a categoria com maior gasto e a taxa de poupança.',import:'Reconhece extratos de conta e CSV do cartão Nubank (date, title, amount). Nas faturas de cartão, informe o mês de vencimento (dia 15); a data original do relatório é preservada e pode ser exibida na tela de empréstimos. Compras podem ser marcadas como empréstimos, parcelas futuras são projetadas, pagamentos de fatura são identificados e duplicatas são ignoradas.',manual:'Adicione entradas, despesas, transferências entre contas ou pagamentos de fatura. Transferências e pagamentos não são somados como novas receitas/despesas.',fieldDate:'Selecione o dia em que a movimentação ocorreu.',fieldType:'Entrada e saída alteram as receitas e despesas. Transferência entre contas e pagamento de fatura ficam registrados sem duplicar valores no saldo consolidado.',fieldDescription:'Digite um nome que ajude você a reconhecer a transação depois. Exemplo: Supermercado do mês.',fieldCategory:'Use uma categoria consistente, como Moradia, Alimentação, Transporte ou Saúde. Assim os gráficos agrupam despesas corretamente.',fieldAmount:'Digite o valor positivo em reais. O tipo escolhido define como a movimentação afeta o painel.'};
+    const helpText={cashout:'Saiu da conta: gastos pagos direto da conta mais a fatura paga no período, como baixa única. É o dinheiro que realmente saiu do banco.',income:'Recebi: entradas na conta no período selecionado, sem contar estornos do cartão.',expense:'Gastei: tudo que você comprou no período, na conta e no cartão, já descontando estornos. O pagamento da fatura não entra aqui, porque as compras já foram contadas quando você gastou.',balance:'Sobrou/Faltou: Recebi menos Saiu da conta no período. É o caixa do período; compras no cartão só entram aqui quando a fatura é paga, por isso pode sobrar caixa mesmo gastando bastante no cartão.',statement:'Fatura a pagar: quanto falta da próxima fatura do cartão. Abra a aba Cartão para ver os itens, quem está devendo e baixar a fatura quando pagar.',period:'Os filtros atualizam indicadores, gráficos, categorias, transações e insights. Em Personalizado, selecione as datas inicial e final; a comparação usa o intervalo anterior de mesma duração.',cashflow:'Compara o total mensal de entradas e despesas. Transferências e pagamentos de fatura não alteram este fluxo consolidado. Passe o cursor sobre as barras para ver valores.',categories:'Mostra como as despesas do período se dividem por categoria. Passe o cursor sobre o gráfico para consultar valores.',transactions:'Lista as movimentações do período. Use Todas, Entradas, Saídas ou Internas para separar lançamentos; busca e paginação funcionam junto com o filtro.',insights:'Observações calculadas a partir das transações visíveis, como a categoria com maior gasto e a taxa de poupança.',import:'Reconhece extratos de conta e CSV do cartão Nubank (date, title, amount). Nas faturas de cartão, informe o mês de vencimento (dia 15); a data original do relatório é preservada e pode ser exibida na tela de empréstimos. Compras podem ser marcadas como empréstimos, parcelas futuras são projetadas, pagamentos de fatura são identificados e duplicatas são ignoradas.',manual:'Adicione entradas, despesas, transferências entre contas ou pagamentos de fatura. Transferências e pagamentos não são somados como novas receitas/despesas.',fieldDate:'Selecione o dia em que a movimentação ocorreu.',fieldType:'Entrada e saída alteram as receitas e despesas. Transferência entre contas e pagamento de fatura ficam registrados sem duplicar valores no saldo consolidado.',fieldDescription:'Digite um nome que ajude você a reconhecer a transação depois. Exemplo: Supermercado do mês.',fieldCategory:'Use uma categoria consistente, como Moradia, Alimentação, Transporte ou Saúde. Assim os gráficos agrupam despesas corretamente.',fieldAmount:'Digite o valor positivo em reais. O tipo escolhido define como a movimentação afeta o painel.'};
     function addHint(el,key){ if(!el||el.querySelector('.hint-btn'))return; const b=document.createElement('button');b.type='button';b.className='hint-btn align-middle';b.textContent='?';b.setAttribute('aria-label','Explicação: '+key);b.dataset.info=key;el.appendChild(b); }
     addHint(document.querySelector('#kpi-cashout').previousElementSibling,'cashout');
     addHint(document.querySelector('#kpi-next-statement').previousElementSibling,'statement');
     addHint(document.querySelector('[aria-label="Filtrar período"]'),'period');
-    addHint(document.querySelector('#cashflowChart').parentElement.previousElementSibling.querySelector('h2'),'cashflow');
+    addHint(document.querySelector('#cashflowSection h2'),'cashflow');
+    addHint(document.querySelector('#kpi-balance').previousElementSibling,'balance');
+    addHint(document.querySelector('#categoriesSection h2'),'categories');
     document.getElementById('importOpen').addEventListener('click',()=>openImportDialog('geral'));
     document.getElementById('undoLastImport').addEventListener('click',async()=>{await databaseInitialization;const batch=importBatches[0];if(!batch)return;const count=transactions.filter(item=>item.importBatchId===batch.id).length;if(!count){document.getElementById('lastImportDetail').textContent='Esta importação não tem lançamentos ativos para desfazer.';return;}if(!window.confirm(`Desfazer a importação "${batch.fileName}" e remover seus ${count} lançamentos?`))return;try{await useTransactions(transactions.filter(item=>item.importBatchId!==batch.id));await writeImportBatches(importBatches.filter(item=>item.id!==batch.id));}catch(err){document.getElementById('importMessage').textContent=err.message||'Não foi possível desfazer a importação.';}});
     let editingIndex=null;
@@ -1893,6 +2022,8 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
     });
     document.getElementById('nextStatementOpen').addEventListener('click',event=>goToStatement(event.currentTarget.dataset.statementKey));
     document.getElementById('monthImportOpen').addEventListener('click',()=>openImportDialog('extrato'));
+    document.getElementById('categoryImportOpen')?.addEventListener('click',()=>openImportDialog('extrato'));
+    document.getElementById('cashflowImportOpen')?.addEventListener('click',()=>openImportDialog('extrato'));
     document.getElementById('statementImportOpen').addEventListener('click',()=>openImportDialog('fatura'));
     document.getElementById('transactionBody').addEventListener('click',event=>{
       const view=event.target.closest('[data-view-statement]');

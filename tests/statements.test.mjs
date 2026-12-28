@@ -28,6 +28,7 @@ const api = new Function(`
   ${statements}
   return { buildCardStatements, nextStatementToPay, createStatementPayment,
     linkPaymentToStatement, unlinkStatementPayment, summarizeMonth,
+    cashBalanceSummary, statementDueLabel,
     categoryTotalsForPeriod, derivedStatementDueDate, statementKeyForItem };
 `)();
 
@@ -198,4 +199,31 @@ test('itens de outras pessoas: quanto é meu, quanto é deles e quanto ainda dev
   assert.equal(statement.othersTotal, 800);
   assert.equal(statement.othersRemaining, 500);
   assert.equal(statement.mineTotal, 1200);
+});
+
+test('Sobrou/Faltou é Recebi menos Saiu da conta, sem confundir com Gastei', () => {
+  const items = [
+    { date: '2026-12-01', description: 'Salário', category: 'Salário', type: 'in', amount: 5000 },
+    { date: '2026-12-03', description: 'Mercado', category: 'Alimentação', type: 'out', amount: 1200 },
+    cardItem({ date: '2026-12-05', description: 'Notebook', amount: 2000 }),
+    { date: '2026-12-10', description: 'Pagamento de fatura', category: 'Fatura cartão',
+      type: 'card_payment', amount: 1500, card: true, cardName: 'Nubank' }
+  ];
+  const summary = api.summarizeMonth(items, '2026-12');
+  assert.equal(summary.spent, 3200);
+  assert.deepEqual(api.cashBalanceSummary(summary),
+    { amount: 2300, positive: true, label: 'Sobrou' });
+  assert.deepEqual(api.cashBalanceSummary({ received: 1000, cashOut: 1450.5 }),
+    { amount: -450.5, positive: false, label: 'Faltou' });
+  assert.deepEqual(api.cashBalanceSummary({ received: 0, cashOut: 0 }),
+    { amount: 0, positive: true, label: 'Sobrou' });
+});
+
+test('vencimento da fatura em linguagem simples: hoje, amanhã, em X dias, atrasada', () => {
+  assert.equal(api.statementDueLabel('2026-12-27', TODAY), 'vence hoje');
+  assert.equal(api.statementDueLabel('2026-12-28', TODAY), 'vence amanhã');
+  assert.equal(api.statementDueLabel('2027-01-15', TODAY), 'vence em 19 dias');
+  assert.equal(api.statementDueLabel('2026-12-26', TODAY), 'venceu ontem');
+  assert.equal(api.statementDueLabel('2026-12-15', TODAY), 'venceu há 12 dias');
+  assert.equal(api.statementDueLabel('', TODAY), '');
 });

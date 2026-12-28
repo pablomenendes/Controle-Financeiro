@@ -27,7 +27,7 @@ const api = new Function(`
     cardColorLabel, cardGradient, cardContrastRatio, cardForeground,
     defaultCardColor, initialCardColor, validateCardLast4, normalizeCardBrand,
     cardPersonalization, statementMatchesCard, filterStatementsByCard,
-    duplicateAccountForName };
+    duplicateAccountForName, accountDeletionInfo };
 `)();
 
 test('paleta pronta tem roxo, azul, preto/grafite e rótulos', () => {
@@ -225,4 +225,38 @@ test('cor congelada ao abrir não muda ao digitar o nome (regressão)', () => {
     { name: 'Nubank', kind: 'card', cardColor: '#059669' });
   assert.equal(chosen.color, '#059669');
   assert.equal(chosen.isDefaultColor, false);
+});
+
+
+test('aviso antes de excluir: cartão/conta, vínculo bloqueia, sem desfazer', () => {
+  const card = { id: 'c1', name: 'Nubank', kind: 'card' };
+  const bank = { id: 'a1', name: 'Conta principal', kind: 'bank' };
+  // sem lançamentos vinculados: confirma com nome e consequência exata
+  const free = api.accountDeletionInfo(card, []);
+  assert.equal(free.canDelete, true);
+  assert.equal(free.linked, false);
+  assert.equal(free.title, 'Excluir o cartão “Nubank”?');
+  assert.equal(free.confirmLabel, 'Excluir cartão');
+  assert.match(free.message, /removido da lista de contas e cartões/);
+  assert.match(free.message, /lançamentos não são apagados/);
+  assert.match(free.message, /Não há desfazer/);
+  // conta (não cartão) usa o rótulo certo
+  const freeBank = api.accountDeletionInfo(bank, [{ accountId: 'outra' }]);
+  assert.equal(freeBank.title, 'Excluir a conta “Conta principal”?');
+  assert.equal(freeBank.confirmLabel, 'Excluir conta');
+  assert.equal(freeBank.canDelete, true);
+  // qualquer vínculo por id bloqueia (compra, fatura, transferência, pagamento)
+  for (const field of ['accountId', 'cardAccountId', 'fromAccountId',
+    'toAccountId', 'paymentAccountId']) {
+    const info = api.accountDeletionInfo(card, [{ [field]: 'c1' }]);
+    assert.equal(info.linked, true, field);
+    assert.equal(info.canDelete, false, field);
+    assert.match(info.message, /não pode ser excluído agora/);
+    assert.match(info.message, /Nada foi apagado/);
+  }
+  const linkedBank = api.accountDeletionInfo(bank, [{ accountId: 'a1' }]);
+  assert.match(linkedBank.message, /não pode ser excluída agora/);
+  // entradas inválidas não quebram
+  assert.equal(api.accountDeletionInfo(null, []), null);
+  assert.equal(api.accountDeletionInfo(card, null).canDelete, true);
 });

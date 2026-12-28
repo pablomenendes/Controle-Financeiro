@@ -423,7 +423,8 @@
     .card-color-swatch:hover { transform:scale(1.07) }
     .card-color-swatch[aria-pressed="true"] { border-color:#fff;box-shadow:0 0 0 2px #0f172a,0 0 0 5px #818cf8 }
     body.light .card-color-swatch[aria-pressed="true"] { border-color:#0f172a;box-shadow:0 0 0 2px #fff,0 0 0 5px #4f46e5 }
-    .card-color-swatch:focus-visible,.card-selector-btn:focus-visible,.card-brand-option:focus-visible,#cardShowcase button:focus-visible,#accountDialog button:focus-visible,#accountDialog input:focus-visible,#accountDialog select:focus-visible { outline:2px solid #818cf8;outline-offset:2px }
+    .card-color-swatch:focus-visible,.card-selector-btn:focus-visible,.card-brand-option:focus-visible,#cardShowcase button:focus-visible,#accountDialog button:focus-visible,#accountDialog input:focus-visible,#accountDialog select:focus-visible,#deleteAccountDialog button:focus-visible { outline:2px solid #818cf8;outline-offset:2px }
+    body.light #deleteAccountConfirm { background:#be123c!important;color:#fff!important }
     .card-selector-btn { min-height:44px }
     .card-selector-brand { display:inline-flex;align-items:center;background:#fff;border-radius:5px;padding:2px 5px }
     .card-selector-brand img { display:block;height:13px;width:auto;max-width:52px;object-fit:contain }
@@ -667,6 +668,22 @@
       <h3 class="text-sm font-semibold text-slate-200">Seus cartões e contas</h3>
       <div id="accountManageList" class="mt-3 max-h-64 space-y-2 overflow-auto"></div>
     </div></div></dialog>
+  <dialog id="deleteAccountDialog" class="max-h-[92dvh] w-[min(94vw,460px)] overflow-y-auto rounded-2xl border border-rose-400/40 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70" aria-labelledby="deleteAccountTitle" aria-describedby="deleteAccountText">
+    <div class="p-6">
+      <div class="flex items-start gap-3">
+        <span aria-hidden="true" class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-rose-400/10 text-xl text-rose-300">⚠</span>
+        <div class="min-w-0">
+          <h2 id="deleteAccountTitle" class="text-xl font-semibold">Excluir cartão?</h2>
+          <p id="deleteAccountText" class="mt-2 text-sm leading-6 text-slate-300"></p>
+        </div>
+      </div>
+      <p id="deleteAccountMessage" class="mt-3 min-h-5 text-sm text-rose-300" role="alert"></p>
+      <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button id="deleteAccountCancel" type="button" class="min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200">Cancelar</button>
+        <button id="deleteAccountConfirm" type="button" class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-40">Excluir cartão</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="reconcileDialog" class="w-[min(94vw,480px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="reconcileForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Conciliar conta</h2><p id="reconcileAccountName" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400">✕</button></div><input name="id" type="hidden"/><div class="mt-5 space-y-4"><label class="block text-sm font-medium">Data do saldo conferido<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="block text-sm font-medium">Saldo do extrato (R$)<input name="balance" type="number" step="0.01" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label></div><p id="reconcileMessage" class="mt-3 text-sm text-rose-300"></p><div class="mt-5 flex justify-end gap-3"><button type="button" class="dialogClose rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Salvar conciliação</button></div></form></dialog>
   <dialog id="goalContributionDialog" class="w-[min(94vw,460px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="goalContributionForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Adicionar aporte</h2><p id="contributionGoalName" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400">✕</button></div><input name="id" type="hidden"/><label class="mt-5 block text-sm font-medium">Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Data<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><div class="mt-5 flex justify-end gap-3"><button type="button" class="dialogClose rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Salvar aporte</button></div></form></dialog>
   <dialog id="receivablePaymentDialog" class="w-[min(94vw,460px)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70"><form id="receivablePaymentForm" class="p-6"><div class="flex items-start justify-between"><div><h2 class="text-xl font-semibold">Registrar pagamento</h2><p id="receivablePaymentSubtitle" class="mt-1 text-sm text-slate-400"></p></div><button type="button" class="dialogClose rounded-lg px-2 py-1 text-slate-400" aria-label="Fechar">✕</button></div><input name="index" type="hidden"/><p id="receivablePaymentRemaining" class="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[.05] p-3 text-sm text-amber-200"></p><label class="mt-4 block text-sm font-medium">Valor recebido (R$)<input name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Data do pagamento<input name="date" type="date" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><label class="mt-4 block text-sm font-medium">Observação (opcional)<input name="note" type="text" maxlength="120" placeholder="Ex.: Pix, primeira parte" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-slate-200" /></label><p id="receivablePaymentMessage" role="alert" class="mt-3 min-h-5 text-sm text-rose-300"></p><div class="mt-4 flex justify-end gap-3"><button type="button" class="dialogClose min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300">Cancelar</button><button class="min-h-[44px] rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Registrar pagamento</button></div></form></dialog>
@@ -1410,6 +1427,27 @@
       if(!key)return null;
       return (Array.isArray(accounts)?accounts:[]).find(account=>
         account&&account.id!==excludeId&&normalizeCardNameKey(account.name)===key)||null;
+    }
+    // Aviso antes de excluir conta/cartão: texto exato do que a exclusão
+    // faz hoje (remove só o cadastro; com lançamentos vinculados por id,
+    // ela é bloqueada; não há desfazer).
+    function accountDeletionInfo(account,transactionsList){
+      if(!account)return null;
+      const isCard=account.kind==='card';
+      const linked=(Array.isArray(transactionsList)?transactionsList:[]).some(item=>
+        item&&[item.accountId,item.cardAccountId,item.fromAccountId,
+          item.toAccountId,item.paymentAccountId].includes(account.id));
+      const name=String(account.name||'');
+      return {
+        isCard,linked,canDelete:!linked,
+        title:`Excluir ${isCard?'o cartão':'a conta'} “${name}”?`,
+        confirmLabel:isCard?'Excluir cartão':'Excluir conta',
+        message:linked
+          ?`Há lançamentos vinculados a ${isCard?'este cartão':'esta conta'}, então ${isCard?'ele não pode ser excluído':'ela não pode ser excluída'} agora. Edite ou reatribua esses lançamentos antes de excluir. Nada foi apagado.`
+          :isCard
+            ?`O cartão “${name}” será removido da lista de contas e cartões, junto com a personalização dele (cor, bandeira e finais). Os lançamentos não são apagados por esta ação. Não há desfazer.`
+            :`A conta “${name}” será removida da lista de contas e cartões. Os lançamentos não são apagados por esta ação. Não há desfazer.`
+      };
     }
     // </card-visual-pure>
     // Abas principais: Mês, Cartão, Quem me deve e Mais.
@@ -2273,8 +2311,76 @@ document.getElementById('showStatementDate').addEventListener('change',e=>{showS
       dialog.scrollTop=0;
       form.elements.name.focus({preventScroll:true});
     }
-    async function deleteAccount(id){const linked=transactions.some(item=>[item.accountId,item.cardAccountId,item.fromAccountId,item.toAccountId,item.paymentAccountId].includes(id));if(linked){document.getElementById('accountMessage').textContent='Esta conta está vinculada a lançamentos. Edite ou reatribua esses lançamentos antes de excluir.';return;}await writeAccountDatabase(financialAccounts.filter(item=>item.id!==id));}
-    for(const listId of ['accountsList','accountManageList'])document.getElementById(listId).addEventListener('click',async e=>{const reconcile=e.target.closest('[data-reconcile]'),edit=e.target.closest('[data-edit-account],[data-select-account]'),remove=e.target.closest('[data-delete-account]');if(reconcile){const account=financialAccounts.find(item=>item.id===reconcile.dataset.reconcile);if(!account)return;const form=document.getElementById('reconcileForm');form.elements.id.value=account.id;form.elements.date.value=isoDate(periodAnchor);form.elements.balance.value=calculatedAccountBalance(account);document.getElementById('reconcileAccountName').textContent=account.name;document.getElementById('reconcileMessage').textContent='';document.getElementById('reconcileDialog').showModal();}if(edit)editAccount(edit.dataset.editAccount||edit.dataset.selectAccount);if(remove)await deleteAccount(remove.dataset.deleteAccount);});
+    let pendingDeleteAccountId=null,pendingDeleteReturnFocus=null;
+    function requestDeleteAccount(id,trigger){
+      const account=financialAccounts.find(item=>item.id===id);
+      const info=accountDeletionInfo(account,transactions);
+      if(!account||!info)return;
+      pendingDeleteAccountId=id;
+      pendingDeleteReturnFocus=trigger||document.activeElement;
+      document.getElementById('deleteAccountTitle').textContent=info.title;
+      document.getElementById('deleteAccountText').textContent=info.message;
+      document.getElementById('deleteAccountMessage').textContent='';
+      const confirm=document.getElementById('deleteAccountConfirm');
+      confirm.textContent=info.confirmLabel;
+      confirm.disabled=!info.canDelete;
+      const dialog=document.getElementById('deleteAccountDialog');
+      if(!dialog.open)dialog.showModal();
+      // Cancelar é o foco padrão: Enter/Esc não excluem por acidente.
+      document.getElementById('deleteAccountCancel').focus();
+    }
+    function closeDeleteAccountDialog(){
+      const dialog=document.getElementById('deleteAccountDialog');
+      if(dialog.open)dialog.close();
+    }
+    document.getElementById('deleteAccountCancel').addEventListener('click',closeDeleteAccountDialog);
+    document.getElementById('deleteAccountDialog').addEventListener('click',event=>{
+      // Clique no fundo (backdrop) cancela, sem excluir nada.
+      if(event.target===event.currentTarget)closeDeleteAccountDialog();
+    });
+    document.getElementById('deleteAccountDialog').addEventListener('close',()=>{
+      pendingDeleteAccountId=null;
+      const back=pendingDeleteReturnFocus;
+      pendingDeleteReturnFocus=null;
+      if(back&&back.isConnected&&typeof back.focus==='function')back.focus();
+    });
+    document.getElementById('deleteAccountConfirm').addEventListener('click',async()=>{
+      const id=pendingDeleteAccountId;
+      const account=financialAccounts.find(item=>item.id===id);
+      if(!account){closeDeleteAccountDialog();return;}
+      // Reconfere o vínculo no momento de confirmar.
+      const info=accountDeletionInfo(account,transactions);
+      if(!info.canDelete){
+        document.getElementById('deleteAccountText').textContent=info.message;
+        document.getElementById('deleteAccountConfirm').disabled=true;
+        document.getElementById('deleteAccountCancel').focus();
+        return;
+      }
+      const confirm=document.getElementById('deleteAccountConfirm');
+      confirm.disabled=true;
+      try{
+        await writeAccountDatabase(financialAccounts.filter(item=>item.id!==id));
+        if(selectedCardId===id)selectedCardId=null;
+        if(editingAccountId===id){
+          editingAccountId=null;
+          const form=document.getElementById('accountForm');
+          form.reset();form.elements.openingBalance.value='0';
+          delete form.dataset.editId;
+          fillCardPersonalizationFields(null);
+          document.getElementById('accountDialogTitle').textContent='Contas e cartões';
+          setAccountMessage('');
+          syncCardPersonalizationFields();
+          renderAccountManager();
+        }
+        renderStatements();
+        closeDeleteAccountDialog();
+      }catch(err){
+        confirm.disabled=false;
+        document.getElementById('deleteAccountMessage').textContent=
+          err.message||'Não foi possível excluir. Nada foi apagado.';
+      }
+    });
+    for(const listId of ['accountsList','accountManageList'])document.getElementById(listId).addEventListener('click',async e=>{const reconcile=e.target.closest('[data-reconcile]'),edit=e.target.closest('[data-edit-account],[data-select-account]'),remove=e.target.closest('[data-delete-account]');if(reconcile){const account=financialAccounts.find(item=>item.id===reconcile.dataset.reconcile);if(!account)return;const form=document.getElementById('reconcileForm');form.elements.id.value=account.id;form.elements.date.value=isoDate(periodAnchor);form.elements.balance.value=calculatedAccountBalance(account);document.getElementById('reconcileAccountName').textContent=account.name;document.getElementById('reconcileMessage').textContent='';document.getElementById('reconcileDialog').showModal();}if(edit)editAccount(edit.dataset.editAccount||edit.dataset.selectAccount);if(remove)requestDeleteAccount(remove.dataset.deleteAccount,remove);});
     document.getElementById('reconcileForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,id=form.elements.id.value,date=form.elements.date.value,balance=Number(form.elements.balance.value);if(!date||!Number.isFinite(balance))return;const next=financialAccounts.map(account=>account.id===id?{...account,reconciledAt:date,reconciledBalance:balance}:account);try{await writeAccountDatabase(next);document.getElementById('reconcileDialog').close();}catch(err){document.getElementById('reconcileMessage').textContent=err.message||'Não foi possível salvar a conciliação.';}});
     function openRecurrenceDialog(){const form=document.getElementById('recurrenceForm');form.reset();form.elements.nextDate.value=isoDate(new Date());document.getElementById('recurrenceMessage').textContent='';syncAccountOptions();document.getElementById('recurrenceDialog').showModal();}
     document.getElementById('recurrenceOpen')?.addEventListener('click',openRecurrenceDialog);document.getElementById('recurrenceOpenInline')?.addEventListener('click',openRecurrenceDialog);

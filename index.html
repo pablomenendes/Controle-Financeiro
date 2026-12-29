@@ -429,8 +429,8 @@
     .card-color-swatch:hover { transform:scale(1.07) }
     .card-color-swatch[aria-pressed="true"] { border-color:#fff;box-shadow:0 0 0 2px #0f172a,0 0 0 5px #818cf8 }
     body.light .card-color-swatch[aria-pressed="true"] { border-color:#0f172a;box-shadow:0 0 0 2px #fff,0 0 0 5px #4f46e5 }
-    .card-color-swatch:focus-visible,.card-selector-btn:focus-visible,.card-brand-option:focus-visible,#cardShowcase button:focus-visible,#accountDialog button:focus-visible,#accountDialog input:focus-visible,#accountDialog select:focus-visible,#deleteAccountDialog button:focus-visible { outline:2px solid #818cf8;outline-offset:2px }
-    body.light #deleteAccountConfirm { background:#be123c!important;color:#fff!important }
+    .card-color-swatch:focus-visible,.card-selector-btn:focus-visible,.card-brand-option:focus-visible,#cardShowcase button:focus-visible,#accountDialog button:focus-visible,#accountDialog input:focus-visible,#accountDialog select:focus-visible,#deleteAccountDialog button:focus-visible,#deleteReceivableDialog button:focus-visible { outline:2px solid #818cf8;outline-offset:2px }
+    body.light #deleteAccountConfirm,body.light #deleteReceivableConfirm { background:#be123c!important;color:#fff!important }
     .card-selector-btn { min-height:44px }
     .card-selector-brand { display:inline-flex;align-items:center;background:#fff;border-radius:5px;padding:2px 5px }
     .card-selector-brand img { display:block;height:13px;width:auto;max-width:52px;object-fit:contain }
@@ -753,6 +753,22 @@
       <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button id="deleteAccountCancel" type="button" class="min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200">Cancelar</button>
         <button id="deleteAccountConfirm" type="button" class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-40">Excluir cartão</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="deleteReceivableDialog" class="max-h-[92dvh] w-[min(94vw,460px)] overflow-y-auto rounded-2xl border border-rose-400/40 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70" aria-labelledby="deleteReceivableTitle" aria-describedby="deleteReceivableText">
+    <div class="p-6">
+      <div class="flex items-start gap-3">
+        <span aria-hidden="true" class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-rose-400/10 text-xl text-rose-300">⚠</span>
+        <div class="min-w-0">
+          <h2 id="deleteReceivableTitle" class="text-xl font-semibold">Excluir registro?</h2>
+          <p id="deleteReceivableText" class="mt-2 text-sm leading-6 text-slate-300"></p>
+        </div>
+      </div>
+      <p id="deleteReceivableMessage" class="mt-3 min-h-5 text-sm text-rose-300" role="alert"></p>
+      <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button id="deleteReceivableCancel" type="button" class="min-h-[44px] rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200">Cancelar</button>
+        <button id="deleteReceivableConfirm" type="button" class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-40">Excluir registro</button>
       </div>
     </div>
   </dialog>
@@ -1214,6 +1230,28 @@
         receivable:true,borrower,expectedRepaymentDate,
         reimbursed:false,repaidDate:'',receivablePayments:[]
       };
+    }
+    function formatMoneyPt(value){return `R$ ${roundMoney(value).toFixed(2).replace('.',',')}`;}
+    // Exclusão de um registro do "Quem me deve": é o mesmo lançamento da
+    // transação, então apagar tira do Quem me deve e do Gastei/fatura juntos.
+    function receivableDeletionInfo(item,canEdit=true){
+      if(!isReceivable(item))return null;
+      const borrower=String(item.borrower||'').trim()||'Pessoa não informada';
+      const description=cleanReceivableDescription(item);
+      const amount=roundMoney(item.amount),paidAmount=receivablePaidAmount(item);
+      const payments=receivablePayments(item);
+      const origin=item.card?`da fatura do cartão${item.cardName?` ${item.cardName}`:''} e do Gastei do mês`:'do Gastei do mês';
+      let message=`Excluir o registro de ${borrower} — “${description}”, de ${formatMoneyPt(amount)}? Ele sai do Quem me deve e também ${origin}, porque é o mesmo lançamento.`;
+      if(payments.length)message+=` Atenção: já há ${payments.length} pagamento(s) registrado(s) nele, somando ${formatMoneyPt(paidAmount)} — esse histórico some junto.`;
+      else if(paidAmount>0)message+=` Atenção: este valor já consta como pago (${formatMoneyPt(paidAmount)}) — esse registro de pagamento some junto.`;
+      message+=' Não tem desfazer.';
+      return {canDelete:canEdit===true,title:'Excluir registro?',message,confirmLabel:'Excluir registro',borrower,description,amount,paidAmount,paymentCount:payments.length};
+    }
+    function deleteReceivableTransaction(items,index,canEdit=true){
+      if(canEdit!==true)throw Error('Este acesso não pode excluir registros do Quem me deve.');
+      const list=Array.isArray(items)?items:[];
+      if(!isReceivable(list[index]))throw Error('Registro do Quem me deve não encontrado. Nada foi apagado.');
+      return list.filter((_,i)=>i!==index);
     }
     // </receivables-pure>
     // <statements-pure>
@@ -2012,7 +2050,7 @@
         const percent=info.amount>0?Math.min(100,Math.round(info.paidAmount/info.amount*100)):0;
         const partialLine=info.partial?`<div class="mt-1.5 flex flex-wrap items-center gap-2"><div class="receivable-progress" role="progressbar" aria-label="Percentual pago" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div><span class="text-[11px] text-slate-500">pago ${brl.format(info.paidAmount)} de ${brl.format(info.amount)}</span></div>`:'';
         const history=payments.length?`<details class="mt-1 text-xs"><summary class="cursor-pointer text-slate-500">Pagamentos (${payments.length})</summary><ul class="mt-1 space-y-0.5 text-slate-400">${payments.slice().reverse().map(payment=>`<li class="flex flex-wrap justify-between gap-2"><span>${displayLoanDate(payment.date)}${payment.note?` · ${escapeHtml(payment.note)}`:''}</span><strong class="text-emerald-300">${brl.format(payment.amount)}</strong></li>`).join('')}</ul></details>`:info.status==='paid'&&item.repaidDate?`<p class="mt-1 text-xs text-slate-500">Pago em ${displayLoanDate(item.repaidDate)}</p>`:'';
-        return `<article class="loan-row${info.overdue?' is-overdue':''}${info.status==='paid'?' is-paid':''}"><div class="min-w-0"><div class="flex items-center gap-2"><p class="min-w-0 truncate text-sm font-medium text-slate-200" title="${escapeHtml(cleanReceivableDescription(item))}">${escapeHtml(cleanReceivableDescription(item))}</p>${statusBadge(info)}</div><p class="mt-0.5 truncate text-xs text-slate-500" title="${escapeHtml(item.borrower||'Pessoa não informada')} · ${dueLabel}">${escapeHtml(item.borrower||'Pessoa não informada')} · ${origin}${item.projected?' · Previsão':''} · ${dueLabel}${reportDate}</p>${partialLine}${history}</div><div class="loan-row-side"><span class="text-right"><span class="block text-[10px] uppercase tracking-wide text-slate-500">${info.remaining>0?'Falta receber':'Recebido'}</span><strong class="text-base leading-tight ${info.remaining>0?(info.overdue?'text-rose-300':'text-amber-200'):'text-emerald-300'}">${brl.format(info.remaining>0?info.remaining:info.paidAmount)}</strong></span>${canEdit?`<span class="flex flex-wrap gap-2">${info.remaining>0?`<button type="button" data-pay-loan="${index}" class="receivable-action rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400">Registrar pagamento</button>`:''}<button type="button" data-edit-loan="${index}" class="receivable-action rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Editar</button></span>`:''}</div></article>`;
+        return `<article class="loan-row${info.overdue?' is-overdue':''}${info.status==='paid'?' is-paid':''}"><div class="min-w-0"><div class="flex items-center gap-2"><p class="min-w-0 truncate text-sm font-medium text-slate-200" title="${escapeHtml(cleanReceivableDescription(item))}">${escapeHtml(cleanReceivableDescription(item))}</p>${statusBadge(info)}</div><p class="mt-0.5 truncate text-xs text-slate-500" title="${escapeHtml(item.borrower||'Pessoa não informada')} · ${dueLabel}">${escapeHtml(item.borrower||'Pessoa não informada')} · ${origin}${item.projected?' · Previsão':''} · ${dueLabel}${reportDate}</p>${partialLine}${history}</div><div class="loan-row-side"><span class="text-right"><span class="block text-[10px] uppercase tracking-wide text-slate-500">${info.remaining>0?'Falta receber':'Recebido'}</span><strong class="text-base leading-tight ${info.remaining>0?(info.overdue?'text-rose-300':'text-amber-200'):'text-emerald-300'}">${brl.format(info.remaining>0?info.remaining:info.paidAmount)}</strong></span>${canEdit?`<span class="flex flex-wrap gap-2">${info.remaining>0?`<button type="button" data-pay-loan="${index}" class="receivable-action rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400">Registrar pagamento</button>`:''}<button type="button" data-edit-loan="${index}" class="receivable-action rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/10">Editar</button><button type="button" data-delete-loan="${index}" class="receivable-action rounded-lg border border-rose-400/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-400/10" aria-label="Excluir registro de ${escapeHtml(item.borrower||'Pessoa não informada')}">Excluir</button></span>`:''}</div></article>`;
       };
       const notice=document.getElementById('loanAddNotice');if(notice){notice.textContent=loanAddNotice;notice.classList.toggle('hidden',!loanAddNotice);}
       const agenda=receivableAgenda(visible,today);
@@ -2125,7 +2163,66 @@
     let payingIndex=null;
     function openReceivablePayment(index){const item=transactions[index];if(!item||!isReceivable(item))return;const info=receivableInfo(item,isoDate(new Date()));if(info.remaining<=0)return;payingIndex=index;const form=document.getElementById('receivablePaymentForm');form.reset();form.elements.index.value=String(index);document.getElementById('receivablePaymentSubtitle').textContent=`${item.borrower||'Pessoa não informada'} · ${item.description}`;document.getElementById('receivablePaymentRemaining').textContent=`Falta receber ${brl.format(info.remaining)} de ${brl.format(info.amount)}${info.paidAmount>0?` (já pagou ${brl.format(info.paidAmount)})`:''}.`;form.elements.amount.value=info.remaining.toFixed(2);form.elements.amount.max=info.remaining.toFixed(2);form.elements.date.value=isoDate(new Date());document.getElementById('receivablePaymentMessage').textContent='';document.getElementById('receivablePaymentDialog').showModal();form.elements.amount.focus();form.elements.amount.select();}
     document.getElementById('receivablePaymentForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;await databaseInitialization,index=payingIndex??Number(form.elements.index.value),item=transactions[index],message=document.getElementById('receivablePaymentMessage');if(!item){message.textContent='Lançamento não encontrado. Feche e tente de novo.';return;}try{const updated=addReceivablePayment(item,{id:`payment-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,amount:Number(form.elements.amount.value),date:form.elements.date.value,note:form.elements.note.value});const base=transactions.slice();base[index]=updated;await useTransactions(base);payingIndex=null;document.getElementById('receivablePaymentDialog').close();}catch(error){message.textContent=error.message||'Não foi possível registrar o pagamento.';}});
-    document.getElementById('cardLoansList').addEventListener('click',async e=>{const addButton=e.target.closest('[data-loan-add]');if(addButton){await openReceivableAdd({trigger:addButton});return;}if(e.target.closest('[data-loan-clear-filters]')){loanPersonFilter='';loanSearchTerm='';document.getElementById('loanSearch').value='';renderCardLoans();return;}const payButton=e.target.closest('[data-pay-loan]');if(payButton){await databaseInitialization;openReceivablePayment(Number(payButton.dataset.payLoan));return;}const button=e.target.closest('[data-edit-loan]');if(!button)return;await openTransactionEditor(Number(button.dataset.editLoan));});
+    let pendingDeleteReceivableIndex=null,pendingDeleteReceivableFocus=null,deleteReceivableDone=false;
+    function requestDeleteReceivable(index,trigger){
+      // Acesso restrito (só-empréstimos/sem valores) não exclui, mesmo sem botão.
+      if(!receivableAddCanEdit())return;
+      const item=transactions[index];
+      const info=receivableDeletionInfo(item,true);
+      if(!info)return;
+      pendingDeleteReceivableIndex=index;
+      pendingDeleteReceivableFocus=trigger||document.activeElement;
+      deleteReceivableDone=false;
+      document.getElementById('deleteReceivableTitle').textContent=info.title;
+      document.getElementById('deleteReceivableText').textContent=info.message;
+      document.getElementById('deleteReceivableMessage').textContent='';
+      const confirm=document.getElementById('deleteReceivableConfirm');
+      confirm.textContent=info.confirmLabel;
+      confirm.disabled=false;
+      const dialog=document.getElementById('deleteReceivableDialog');
+      if(!dialog.open)dialog.showModal();
+      // Cancelar é o foco padrão: Enter/Esc não excluem por acidente.
+      document.getElementById('deleteReceivableCancel').focus();
+    }
+    function closeDeleteReceivableDialog(){
+      const dialog=document.getElementById('deleteReceivableDialog');
+      if(dialog.open)dialog.close();
+    }
+    document.getElementById('deleteReceivableCancel').addEventListener('click',closeDeleteReceivableDialog);
+    document.getElementById('deleteReceivableDialog').addEventListener('click',event=>{
+      // Clique no fundo (backdrop) cancela, sem excluir nada.
+      if(event.target===event.currentTarget)closeDeleteReceivableDialog();
+    });
+    document.getElementById('deleteReceivableDialog').addEventListener('close',()=>{
+      pendingDeleteReceivableIndex=null;
+      const back=deleteReceivableDone?document.getElementById('loanAddOpen'):pendingDeleteReceivableFocus;
+      pendingDeleteReceivableFocus=null;
+      deleteReceivableDone=false;
+      if(back&&back.isConnected&&typeof back.focus==='function')back.focus();
+    });
+    document.getElementById('deleteReceivableConfirm').addEventListener('click',async()=>{
+      const index=pendingDeleteReceivableIndex;
+      const item=transactions[index];
+      if(!item||!isReceivable(item)){closeDeleteReceivableDialog();return;}
+      const confirm=document.getElementById('deleteReceivableConfirm');
+      confirm.disabled=true;
+      try{
+        const next=deleteReceivableTransaction(transactions,index,receivableAddCanEdit());
+        // Se a pessoa filtrada ficar sem registros, limpa o filtro para a
+        // agenda não ficar vazia sem explicação.
+        if(loanPersonFilter&&!next.some(entry=>isReceivable(entry)&&receivablePersonKey(entry)===loanPersonFilter))loanPersonFilter='';
+        loanAddNotice=`Registro excluído: ${item.borrower||'Pessoa não informada'} — ${cleanReceivableDescription(item)} (${brl.format(item.amount)}).`;
+        await useTransactions(next);
+        deleteReceivableDone=true;
+        closeDeleteReceivableDialog();
+      }catch(err){
+        confirm.disabled=false;
+        loanAddNotice='';
+        document.getElementById('deleteReceivableMessage').textContent=
+          err.message||'Não foi possível excluir. Nada foi apagado.';
+      }
+    });
+    document.getElementById('cardLoansList').addEventListener('click',async e=>{const addButton=e.target.closest('[data-loan-add]');if(addButton){await openReceivableAdd({trigger:addButton});return;}if(e.target.closest('[data-loan-clear-filters]')){loanPersonFilter='';loanSearchTerm='';document.getElementById('loanSearch').value='';renderCardLoans();return;}const deleteButton=e.target.closest('[data-delete-loan]');if(deleteButton){await databaseInitialization;requestDeleteReceivable(Number(deleteButton.dataset.deleteLoan),deleteButton);return;}const payButton=e.target.closest('[data-pay-loan]');if(payButton){await databaseInitialization;openReceivablePayment(Number(payButton.dataset.payLoan));return;}const button=e.target.closest('[data-edit-loan]');if(!button)return;await openTransactionEditor(Number(button.dataset.editLoan));});
     document.querySelectorAll('[data-loan-view]').forEach(button=>button.addEventListener('click',()=>{loanViewMode=button.dataset.loanView;loanAddNotice='';renderCardLoans();}));
     document.getElementById('loanPeopleSummary').addEventListener('click',async e=>{
       const addPerson=e.target.closest('[data-loan-add-person]');

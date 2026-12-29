@@ -32,7 +32,7 @@ const api = new Function(`
     receivableRemaining, receivableDueDate, receivableInfo, addReceivablePayment,
     summarizeReceivables, summarizeReceivablesByPerson, receivableAgenda, validateBackup,
     cleanReceivableDescription, receivablePersonKey, filterReceivables,
-    buildReceivableTransaction, isValidIsoDate };
+    buildReceivableTransaction, isValidIsoDate, receivableDeletionInfo, deleteReceivableTransaction };
 `)();
 
 const TODAY = '2026-12-27';
@@ -264,4 +264,63 @@ test('caminho direto valida pessoa, valor e datas apontando o campo', () => {
   assert.equal(fieldOf({ ...base, sourceKind: 'card', cardName: 'X', cardDueDate: 'não é data' }), 'cardDueDate');
   assert.equal(api.isValidIsoDate('2026-12-27'), true);
   assert.equal(api.isValidIsoDate('2026-13-01'), false);
+});
+
+// --- Exclusão de registro do "Quem me deve" ---
+test('confirmação nomeia pessoa, descrição, valor e consequência; cancelar não apaga', () => {
+  const items = [pixLoan, legacyCard];
+  const info = api.receivableDeletionInfo(pixLoan, true);
+  assert.equal(info.canDelete, true);
+  assert.match(info.message, /João/);
+  assert.match(info.message, /Pix emprestado/);
+  assert.match(info.message, /R\$ 500,00/);
+  assert.match(info.message, /sai do Quem me deve e também do Gastei do mês/);
+  assert.match(info.message, /Não tem desfazer/);
+  // Cancelar = não confirmar: a lista segue intacta.
+  assert.equal(items.length, 2);
+  assert.equal(items[0], pixLoan);
+  // Cartão avisa que sai da fatura também.
+  assert.match(api.receivableDeletionInfo(legacyCard, true).message, /fatura do cartão Nubank e do Gastei do mês/);
+  // Diálogo: Cancelar é o foco padrão e clique no fundo cancela.
+  assert.match(html, /deleteReceivableCancel'\).focus\(\)/);
+  assert.match(html, /deleteReceivableDialog'\).addEventListener\('click'/);
+});
+
+test('confirmar apaga o lançamento e recalcula agenda, resumo e pessoa', () => {
+  const other = { ...pixLoan, borrower: 'Ana', description: 'Mercado', amount: 120 };
+  const items = [pixLoan, other, { date: '2026-12-02', description: 'Padaria', category: 'Alimentação', type: 'out', amount: 40 }];
+  const next = api.deleteReceivableTransaction(items, 0, true);
+  assert.equal(next.length, 2);
+  assert.equal(items.length, 3); // original intacto
+  const summary = api.summarizeReceivables(next, TODAY);
+  assert.equal(summary.openRemaining, 120);
+  assert.equal(summary.openCount, 1);
+  const people = api.summarizeReceivablesByPerson(next, TODAY);
+  assert.deepEqual(people.map(person => person.person), ['Ana']); // João some do resumo
+  assert.equal(api.receivableAgenda(next, TODAY).flatMap(group => group.items).length, 1);
+  // Índice inválido/não-recebível não apaga nada.
+  assert.throws(() => api.deleteReceivableTransaction(items, 2, true), /não encontrado/);
+  assert.throws(() => api.deleteReceivableTransaction(items, 99, true), /não encontrado/);
+});
+
+test('registro com pagamento parcial avisa na confirmação que o histórico some', () => {
+  const partial = api.addReceivablePayment(pixLoan, { amount: 200, date: '2026-12-10', note: 'Pix' });
+  const info = api.receivableDeletionInfo(partial, true);
+  assert.equal(info.paymentCount, 1);
+  assert.equal(info.paidAmount, 200);
+  assert.match(info.message, /já há 1 pagamento\(s\) registrado\(s\)/);
+  assert.match(info.message, /R\$ 200,00/);
+  assert.match(info.message, /histórico some junto/);
+  const next = api.deleteReceivableTransaction([partial], 0, true);
+  assert.equal(next.length, 0);
+  assert.equal(api.summarizeReceivables(next, TODAY).receivedTotal, 0);
+});
+
+test('acesso restrito não vê nem consegue excluir', () => {
+  assert.equal(api.receivableDeletionInfo(pixLoan, false).canDelete, false);
+  assert.throws(() => api.deleteReceivableTransaction([pixLoan], 0, false), /não pode excluir/);
+  // Botão só dentro do bloco canEdit e ação com guarda de acesso.
+  assert.match(html, /data-delete-loan=/);
+  assert.match(html, /if\(!receivableAddCanEdit\(\)\)return;/);
+  assert.match(html, /deleteReceivableTransaction\(transactions,index,receivableAddCanEdit\(\)\)/);
 });
